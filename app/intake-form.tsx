@@ -44,8 +44,18 @@ export default function IntakeForm(){
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify(values)
       });
-      const data=await response.json();
-      if(!response.ok) throw new Error(data.error||"We couldn't prepare your package. Please try again.");
+      const responseText=await response.text();
+      let data: Record<string, unknown>;
+      try{
+        data=JSON.parse(responseText) as Record<string, unknown>;
+      }catch{
+        console.error("Intake API returned a non-JSON response",{
+          status:response.status,
+          body:responseText.slice(0,1000)
+        });
+        throw new Error(`The server returned an unexpected response (HTTP ${response.status}). Please try again. If this continues, send support the time of the attempt.`);
+      }
+      if(!response.ok) throw new Error(typeof data.error==="string"?data.error:"We couldn't prepare your package. Please try again.");
       if(!data.generated_content) throw new Error("Your request was saved, but the preview was not returned. Please contact support.");
       setGeneratedContent(data.generated_content as GeneratedContent);
       setStatus("success");
