@@ -63,13 +63,13 @@ Make the content specific to the business, audience, brand voice, and goals. Mak
 Business details:
 ${JSON.stringify(business)}`;
 
-    const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+    const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
     let aiResponse: Response | null = null;
     let lastProviderError = "";
 
     // Retry temporary provider overload/rate-limit errors, then try the fallback model.
     for (const model of models) {
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < 1; attempt++) {
         try {
           aiResponse = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -88,7 +88,7 @@ ${JSON.stringify(business)}`;
                 }
               }),
               cache: "no-store",
-              signal: AbortSignal.timeout(12000)
+              signal: AbortSignal.timeout(22000)
             }
           );
 
@@ -108,9 +108,6 @@ ${JSON.stringify(business)}`;
           console.error("Gemini request interrupted", {model, attempt: attempt + 1, error: lastProviderError});
         }
 
-        if (attempt === 0) {
-          await new Promise(resolve => setTimeout(resolve, 900));
-        }
       }
 
       if (aiResponse?.ok) break;
