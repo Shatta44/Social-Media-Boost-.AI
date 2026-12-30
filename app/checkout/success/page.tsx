@@ -153,22 +153,22 @@ export default function CheckoutSuccess(){
       <div className="resource-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:12}}>
         <article style={{...card,padding:0,overflow:"hidden",minWidth:0}}>
           <div style={{height:126,background:"linear-gradient(135deg,#10134c,#30115d)",display:"block",position:"relative",overflow:"hidden",borderBottom:"1px solid rgba(54,222,255,.35)"}}>
-            <img src="/socialboost-calendar.svg" alt="Neon content calendar" style={{width:"100%",height:"126px",objectFit:"cover",display:"block"}} />
+            <img src="/socialboost-exact-gallery.jpg" alt="Neon content calendar" style={{width:"200%",height:"200%",objectFit:"fill",display:"block",position:"absolute",left:"0%",top:"0%",maxWidth:"none"}} />
           </div><div style={{padding:12}}><b style={{display:"block",fontSize:12,color:"#fff"}}>Content calendar</b><p style={{fontSize:10,lineHeight:1.5,color:"#c3c8eb",margin:"5px 0 0"}}>Plan posts and stay consistent all month.</p></div>
         </article>
         <article style={{...card,padding:0,overflow:"hidden",minWidth:0}}>
           <div style={{height:126,background:"linear-gradient(135deg,#10134c,#30115d)",display:"block",position:"relative",overflow:"hidden",borderBottom:"1px solid rgba(235,73,255,.4)"}}>
-            <img src="/socialboost-books.svg" alt="Neon books and learning resources" style={{width:"100%",height:"126px",objectFit:"cover",display:"block"}} />
+            <img src="/socialboost-exact-gallery.jpg" alt="Neon books and learning resources" style={{width:"200%",height:"200%",objectFit:"fill",display:"block",position:"absolute",left:"-100%",top:"-100%",maxWidth:"none"}} />
           </div><div style={{padding:12}}><b style={{display:"block",fontSize:12,color:"#fff"}}>Books & learning</b><p style={{fontSize:10,lineHeight:1.5,color:"#c3c8eb",margin:"5px 0 0"}}>Build your marketing and brand knowledge.</p></div>
         </article>
         <article style={{...card,padding:0,overflow:"hidden",minWidth:0}}>
           <div style={{height:126,background:"linear-gradient(135deg,#10134c,#30115d)",display:"block",position:"relative",overflow:"hidden",borderBottom:"1px solid rgba(54,222,255,.35)"}}>
-            <img src="/socialboost-studio.svg" alt="Neon creative studio" style={{width:"100%",height:"126px",objectFit:"cover",display:"block"}} />
+            <img src="/socialboost-exact-gallery.jpg" alt="Neon creative studio" style={{width:"200%",height:"200%",objectFit:"fill",display:"block",position:"absolute",left:"-100%",top:"0%",maxWidth:"none"}} />
           </div><div style={{padding:12}}><b style={{display:"block",fontSize:12,color:"#fff"}}>Creative studio</b><p style={{fontSize:10,lineHeight:1.5,color:"#c3c8eb",margin:"5px 0 0"}}>Turn post ideas into eye-catching visuals.</p></div>
         </article>
         <article style={{...card,padding:0,overflow:"hidden",minWidth:0}}>
           <div style={{height:126,background:"linear-gradient(135deg,#10134c,#30115d)",display:"block",position:"relative",overflow:"hidden",borderBottom:"1px solid rgba(235,73,255,.4)"}}>
-            <img src="/socialboost-campaign.svg" alt="Neon campaign toolkit" style={{width:"100%",height:"126px",objectFit:"cover",display:"block"}} />
+            <img src="/socialboost-exact-gallery.jpg" alt="Neon campaign toolkit" style={{width:"200%",height:"200%",objectFit:"fill",display:"block",position:"absolute",left:"0%",top:"-100%",maxWidth:"none"}} />
           </div><div style={{padding:12}}><b style={{display:"block",fontSize:12,color:"#fff"}}>Campaign toolkit</b><p style={{fontSize:10,lineHeight:1.5,color:"#c3c8eb",margin:"5px 0 0"}}>Organize promotions and reach your audience.</p></div>
         </article>
       </div>
