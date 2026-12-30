@@ -22,6 +22,7 @@ export default function CheckoutSuccess(){
  const [asking,setAsking]=useState(false);
  const [chatError,setChatError]=useState("");
  const [downloadMenu,setDownloadMenu]=useState(false);
+ const [actionNotice,setActionNotice]=useState("");
 
  useEffect(()=>{setSessionId(new URLSearchParams(window.location.search).get("session_id")||"");},[]);
  useEffect(()=>{
@@ -58,6 +59,47 @@ export default function CheckoutSuccess(){
    setMessages(old=>[...old,{role:"assistant",text:data.answer!}]);
   }catch(error){setChatError(error instanceof Error?error.message:"Please try again.");}
   finally{setAsking(false);}
+ }
+
+ function downloadPostGraphic(index:number){
+  const post=posts[index];
+  if(!post)return;
+  const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[char]||char));
+  const palette=[["#5638d5","#e75aab"],["#123f56","#45b6a7"],["#a44732","#f2b85b"],["#35235f","#b58af4"]];
+  const [a,b]=palette[index%palette.length];
+  const heading=esc(post.title||`Social post ${index+1}`);
+  const hook=esc(post.hook||"Connect with your audience.");
+  const brand=esc(title);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1080" height="1080" rx="48" fill="url(#g)"/><circle cx="910" cy="160" r="240" fill="#fff" opacity=".09"/><circle cx="150" cy="950" r="300" fill="#fff" opacity=".08"/><rect x="86" y="100" width="908" height="880" rx="38" fill="#10152a" opacity=".14"/><text x="130" y="190" fill="#fff" font-family="Arial,sans-serif" font-size="34" font-weight="700">${brand}</text><path d="M130 245h120" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/><text x="130" y="450" fill="#fff" font-family="Arial,sans-serif" font-size="76" font-weight="800">${heading.slice(0,34)}</text><foreignObject x="130" y="510" width="820" height="260"><div xmlns="http://www.w3.org/1999/xhtml" style="font:400 38px/1.35 Arial,sans-serif;color:white">${hook.slice(0,130)}</div></foreignObject><text x="130" y="900" fill="#fff" font-family="Arial,sans-serif" font-size="25" letter-spacing="5">SOCIALBOOST AI · POST ${String(index+1).padStart(2,"0")}</text></svg>`;
+  const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;link.download=`socialboost-post-${String(index+1).padStart(2,"0")}.svg`;
+  document.body.appendChild(link);link.click();link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+
+ async function copyCaption(index:number){
+  const caption=captions[index];
+  if(!caption)return;
+  try{
+   await navigator.clipboard.writeText(caption);
+   setActionNotice(`Caption ${index+1} copied.`);
+  }catch{
+   setActionNotice("Clipboard access was blocked. Select and copy the caption text instead.");
+  }
+ }
+
+ function exportCalendar(){
+  const quote=(value:unknown)=>`"${String(value??"").replace(/"/g,'""')}"`;
+  const rows=[["Day","Format","Topic","Caption number"],...calendar.map(item=>[item.day,item.post_type,item.topic,item.caption_number])];
+  const csv=rows.map(row=>row.map(quote).join(",")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;link.download="socialboost-30-day-content-calendar.csv";
+  document.body.appendChild(link);link.click();link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
 
  function downloadPackage(){
@@ -103,14 +145,14 @@ export default function CheckoutSuccess(){
     <section style={{...card,padding:21,background:"linear-gradient(145deg,#fff,#f6f1ff)"}}><div style={{width:42,height:42,borderRadius:13,background:"linear-gradient(135deg,#6946e8,#d44bb6)",display:"grid",placeItems:"center",color:"#fff"}}><WandSparkles size={21}/></div><h2 style={{fontSize:18,margin:"17px 0 8px"}}>Let's implement your plan</h2><p style={{fontSize:12,color:"#777b92",lineHeight:1.7}}>Ask your AI partner to refine content, prepare campaign assets, or turn your calendar into a practical action plan.</p><button onClick={()=>setActive("assistant")} style={{marginTop:9,border:0,borderRadius:10,padding:"12px 15px",background:"#6848df",color:"#fff",fontWeight:800,fontSize:12,cursor:"pointer"}}>Chat with your AI assistant →</button></section></div>
     <section style={{...card,padding:20,marginTop:16}}><h2 style={{fontSize:17,margin:"0 0 14px"}}>Next up in your content plan</h2>{calendar.slice(0,4).map((x,i)=><div key={i} style={{display:"flex",alignItems:"center",gap:12,padding:"11px 0",borderTop:"1px solid #f0eff5"}}><div style={{width:38,height:38,borderRadius:10,background:"#f0ebff",color:"#704de0",display:"grid",placeItems:"center",fontSize:12,fontWeight:800}}>D{x.day??i+1}</div><div style={{minWidth:0,flex:1}}><b style={{fontSize:12}}>{x.topic||"Content idea"}</b><div style={{fontSize:10,color:"#8b8fa3",marginTop:3}}>{x.post_type||"Social post"} · Caption {x.caption_number??i+1}</div></div><ChevronRight size={16} color="#a4a6b6"/></div>)}</section></>}
 
-    {active==="content"&&<div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:14}}>{posts.map((post,i)=><article key={i} style={{...card,padding:18}}><div style={{fontSize:10,color:"#7653df",fontWeight:800}}>POST CONCEPT {String(i+1).padStart(2,"0")} · {post.platform||"SOCIAL"}</div><h2 style={{fontSize:18,margin:"12px 0 8px"}}>{post.title||"Post concept"}</h2><p style={{fontSize:12,lineHeight:1.6,color:"#5f6480"}}>{post.hook}</p><div style={{padding:12,background:"#f7f5fc",borderRadius:10,fontSize:11,lineHeight:1.6,color:"#6b6e84"}}><b>Visual direction</b><br/>{post.visual_direction}</div>{captions[i]&&<p style={{fontSize:12,lineHeight:1.6}}><b>Caption {i+1}</b><br/>{captions[i]}</p>}</article>)}</div>}
+    {active==="content"&&<div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:14}}>{posts.map((post,i)=><article key={i} style={{...card,padding:18}}><div style={{fontSize:10,color:"#7653df",fontWeight:800}}>POST CONCEPT {String(i+1).padStart(2,"0")} · {post.platform||"SOCIAL"}</div><h2 style={{fontSize:18,margin:"12px 0 8px"}}>{post.title||"Post concept"}</h2><p style={{fontSize:12,lineHeight:1.6,color:"#5f6480"}}>{post.hook}</p><div style={{padding:12,background:"#f7f5fc",borderRadius:10,fontSize:11,lineHeight:1.6,color:"#6b6e84"}}><b>Visual direction</b><br/>{post.visual_direction}</div>{captions[i]&&<p style={{fontSize:12,lineHeight:1.6}}><b>Caption {i+1}</b><br/>{captions[i]}</p>}<div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:14}}><button onClick={()=>downloadPostGraphic(i)} style={{border:0,borderRadius:9,padding:"9px 11px",background:"#6848df",color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer",display:"flex",alignItems:"center",gap:6}}><ArrowDownToLine size={13}/> Download SVG graphic</button>{captions[i]&&<button onClick={()=>copyCaption(i)} style={{border:"1px solid #dedbea",borderRadius:9,padding:"9px 11px",background:"#fff",color:"#6848df",fontSize:11,fontWeight:800,cursor:"pointer"}}>Copy caption</button>}</div></article>)}</div>}
 
-    {active==="calendar"&&<section style={{...card,padding:20}}><h2 style={{fontSize:18,marginTop:0}}>Your 30-day content calendar</h2><div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:9}}>{calendar.map((x,i)=><article key={i} style={{border:"1px solid #eeedf5",borderRadius:11,padding:13,display:"flex",gap:11}}><b style={{fontSize:12,color:"#6948db",minWidth:35}}>Day {x.day??i+1}</b><div><b style={{fontSize:12}}>{x.topic}</b><div style={{fontSize:10,color:"#85899e",marginTop:4}}>{x.post_type} · Caption {x.caption_number}</div></div></article>)}</div></section>}
+    {active==="calendar"&&<section style={{...card,padding:20}}><div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginBottom:14}}><h2 style={{fontSize:18,margin:0}}>Your 30-day content calendar</h2><button onClick={exportCalendar} style={{border:0,borderRadius:9,padding:"10px 13px",background:"#6848df",color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer",display:"flex",alignItems:"center",gap:7}}><ArrowDownToLine size={14}/> Export calendar CSV</button></div><div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:9}}>{calendar.map((x,i)=><article key={i} style={{border:"1px solid #eeedf5",borderRadius:11,padding:13,display:"flex",gap:11}}><b style={{fontSize:12,color:"#6948db",minWidth:35}}>Day {x.day??i+1}</b><div><b style={{fontSize:12}}>{x.topic}</b><div style={{fontSize:10,color:"#85899e",marginTop:4}}>{x.post_type} · Caption {x.caption_number}</div></div></article>)}</div></section>}
 
     {active==="campaigns"&&<div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:14}}>{campaigns.map((x,i)=><article key={i} style={{...card,padding:20}}><div style={{fontSize:10,color:"#7653df",fontWeight:800}}>CAMPAIGN 0{i+1}</div><h2 style={{fontSize:18,margin:"12px 0"}}>{x.name}</h2><p style={{fontSize:12,lineHeight:1.6,color:"#5f6480"}}><b>Objective</b><br/>{x.objective}</p><p style={{fontSize:12,lineHeight:1.6,color:"#5f6480"}}><b>Execution</b><br/>{x.execution}</p></article>)}</div>}
 
     {active==="assistant"&&<section style={{...card,padding:20,maxWidth:900}}><div style={{display:"flex",alignItems:"center",gap:12,paddingBottom:15,borderBottom:"1px solid #eeedf5"}}><div style={{width:42,height:42,borderRadius:13,background:"linear-gradient(135deg,#6946e8,#d44bb6)",color:"#fff",display:"grid",placeItems:"center"}}><Sparkles size={21}/></div><div><b style={{fontSize:14}}>SocialBoost AI Implementation Assistant</b><div style={{fontSize:10,color:"#16865a",marginTop:4}}>Available · Connected to your purchased package</div></div></div><div style={{display:"grid",gap:12,padding:"18px 0",maxHeight:440,overflowY:"auto"}}>{messages.map((m,i)=><div key={i} style={{justifySelf:m.role==="user"?"end":"start",maxWidth:"88%",padding:14,borderRadius:14,background:m.role==="user"?"#6848df":"#f3f1fa",color:m.role==="user"?"#fff":"#303653",fontSize:12,lineHeight:1.7,whiteSpace:"pre-wrap"}}>{m.text}</div>)}{asking&&<div style={{fontSize:11,color:"#7b7f96"}}>Your assistant is preparing a response…</div>}</div><form onSubmit={askAssistant} style={{display:"grid",gap:10}}><textarea value={request} onChange={e=>setRequest(e.target.value)} rows={3} maxLength={5000} placeholder="Ask for a caption revision, campaign plan, posting checklist, or implementation help…" style={{width:"100%",resize:"vertical",border:"1px solid #dedbea",borderRadius:12,padding:13,font:"inherit",fontSize:12}}/><div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}><span style={{fontSize:10,color:"#898da1"}}>Your assistant uses your package details as context.</span><button disabled={asking||!request.trim()} style={{border:0,borderRadius:10,padding:"11px 16px",background:"#6848df",color:"#fff",fontWeight:800,cursor:"pointer",opacity:asking ? 0.6 : 1}}>{asking?"Working…":"Send request"}</button></div>{chatError&&<p role="alert" style={{color:"#ad3449",fontSize:11}}>{chatError}</p>}</form></section>}
-    <footer style={{marginTop:24,fontSize:10,color:"#9295a8",display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><span>SocialBoost AI · Your content, your workspace</span><span>Publishing and scheduling require authorized platform connections.</span></footer>
+    {actionNotice&&<div role="status" style={{position:"fixed",right:20,bottom:20,zIndex:20,maxWidth:340,padding:"12px 16px",borderRadius:12,background:"#202044",color:"#fff",fontSize:12,boxShadow:"0 8px 30px rgba(20,15,60,.2)"}}>{actionNotice}<button onClick={()=>setActionNotice("")} aria-label="Dismiss notification" style={{marginLeft:12,border:0,background:"transparent",color:"#fff",fontWeight:800,cursor:"pointer"}}>×</button></div>}\n    <footer style={{marginTop:24,fontSize:10,color:"#9295a8",display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><span>SocialBoost AI · Your content, your workspace</span><span>Publishing and scheduling require authorized platform connections.</span></footer>
    </section>
   </div>
   <style jsx>{`@media(max-width:850px){main>div{grid-template-columns:1fr!important}aside{border-right:0!important;border-bottom:1px solid #e9e7f1!important;padding:13px!important;gap:12px!important}aside nav{display:flex!important;overflow-x:auto}aside nav button{white-space:nowrap!important;flex-shrink:0}aside>div:nth-child(2),aside>div:last-child{display:none!important}aside>div:nth-last-child(2){display:none!important}}@media(max-width:620px){section>header>div:last-child{width:100%;flex-wrap:wrap}section>div[style*=grid-template-columns]{grid-template-columns:1fr!important}section article{min-width:0}}`}</style>
