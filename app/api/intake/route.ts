@@ -27,7 +27,8 @@ export async function POST(request: Request) {
 
     const geminiKey = process.env.GEMINI_API_KEY;
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    // This key is server-only. Never expose it with a NEXT_PUBLIC_ prefix.
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (!geminiKey) {
       return NextResponse.json({error: "AI generation is not configured yet. Please try again later."}, {status: 503});
