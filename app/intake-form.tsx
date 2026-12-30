@@ -80,36 +80,19 @@ export default function IntakeForm(){
         <CheckCircle2 size={25}/>
         <strong>Your AI package preview is ready!</strong>
         <span>{message}</span>
-        <div className="package-preview">
-          <h4>Your starter package</h4>
-          <p>12 post concepts · 12 captions · 30-day calendar · 5 campaign ideas</p>
-          <details open>
-            <summary>12 social post concepts</summary>
-            <ol>{generatedContent.post_concepts.map((post,index)=><li key={index}>
-              <strong>{post.title}</strong>
-              <p>{post.platform} · {post.hook}</p>
-              <p>{post.visual_direction}</p>
-            </li>)}</ol>
-          </details>
-          <details>
-            <summary>12 tailored captions</summary>
-            <ol>{generatedContent.captions.map((caption,index)=><li key={index}>{caption}</li>)}</ol>
-          </details>
-          <details>
-            <summary>30-day content calendar</summary>
-            <ol>{generatedContent.calendar.map((item,index)=><li key={index}>
-              <strong>Day {item.day} — {item.post_type}</strong>: {item.topic} (Caption {item.caption_number})
-            </li>)}</ol>
-          </details>
-          <details>
-            <summary>5 promotional campaign ideas</summary>
-            <ol>{generatedContent.campaign_ideas.map((campaign,index)=><li key={index}>
-              <strong>{campaign.name}</strong>
-              <p>{campaign.objective}</p>
-              <p>{campaign.execution}</p>
-            </li>)}</ol>
-          </details>
-          <p><strong>Preview only:</strong> No payment has been taken. Full package access and any downloadable graphic files will be enabled after the paid delivery workflow is connected.</p>
+        <div className="package-preview" style={{maxWidth:520,margin:"18px auto",padding:14,border:"1px solid rgba(104,71,225,.35)",borderRadius:18,background:"linear-gradient(145deg,#171044,#2a145d)",boxShadow:"0 18px 45px rgba(30,12,78,.22)"}}>
+          <div style={{position:"relative",overflow:"hidden",borderRadius:13,aspectRatio:"1 / 1",background:"#180b3e"}}>
+            <img src="/socialboost-preview-folder.webp" alt="SocialBoost AI locked preview package cover" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}} />
+            <div style={{position:"absolute",left:12,right:12,bottom:12,padding:"10px 12px",borderRadius:11,background:"rgba(24,8,62,.82)",border:"1px solid rgba(255,255,255,.35)",color:"#fff",fontWeight:800,textAlign:"center",backdropFilter:"blur(8px)"}}>🔒 LOCKED PACKAGE PREVIEW</div>
+          </div>
+          <div style={{display:"flex",alignItems:"center",gap:9,marginTop:15,color:"#fff"}}>
+            <span style={{fontSize:25}}>📁</span><div><h4 style={{margin:0,fontSize:17}}>Your private content folder</h4><p style={{margin:"4px 0 0",fontSize:11,color:"#d6c9ff"}}>Prepared for {values.business_name||"your business"}</p></div>
+          </div>
+          <p style={{fontSize:12,lineHeight:1.6,color:"#e2dcff",margin:"12px 0"}}>Your custom package is ready. This preview shows what's included while keeping the actual content protected until payment is confirmed.</p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8}}>
+            {["12 post concepts","12 captions","30-day calendar","5 campaign ideas"].map((label,index)=><div key={label} style={{padding:"10px 11px",borderRadius:10,background:"rgba(255,255,255,.08)",border:"1px solid rgba(130,111,255,.28)",color:"#fff",fontSize:11,fontWeight:700}}>🔒 {label}</div>)}
+          </div>
+          <div style={{marginTop:13,padding:"10px 12px",borderRadius:10,background:"rgba(241,190,69,.12)",border:"1px solid rgba(241,190,69,.42)",color:"#ffe39b",fontSize:11,lineHeight:1.5}}>Full captions, post instructions, calendar entries, campaign details and downloads remain locked until Stripe confirms your $250 payment.</div>
         </div>
         <button type="button" className="button light intake-submit" disabled={!packageId||checkoutLoading} onClick={async()=>{
           if(!packageId)return;
@@ -121,7 +104,7 @@ export default function IntakeForm(){
             window.location.assign(data.url);
           }catch(error){setCheckoutError(error instanceof Error?error.message:"Unable to open checkout.");setCheckoutLoading(false);}
         }}>
-          {checkoutLoading?"Opening secure checkout…":"Approve package and pay $250"}
+          {checkoutLoading?"Opening secure checkout…":"Unlock my folder · Pay $250"}
         </button>
         {checkoutError&&<p className="intake-error" role="alert">{checkoutError}</p>}
         <button type="button" className="intake-secondary" onClick={()=>{setStatus("idle");setMessage("");setGeneratedContent(null);setPackageId(null);setCheckoutError("");}}>
