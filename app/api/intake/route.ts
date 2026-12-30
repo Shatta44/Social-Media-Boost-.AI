@@ -89,7 +89,7 @@ ${JSON.stringify(business)}`;
                 }
               }),
               cache: "no-store",
-              signal: AbortSignal.timeout(22000)
+              signal: AbortSignal.timeout(45000)
             }
           );
 
