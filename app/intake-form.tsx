@@ -3,6 +3,13 @@
 import {useState} from "react";
 import {ArrowRight, CheckCircle2, LoaderCircle, Sparkles} from "lucide-react";
 
+type GeneratedContent = {
+  post_concepts: Array<{title: string; platform: string; hook: string; visual_direction: string}>;
+  captions: string[];
+  calendar: Array<{day: number; post_type: string; topic: string; caption_number: number}>;
+  campaign_ideas: Array<{name: string; objective: string; execution: string}>;
+};
+
 const fields = [
   {name:"business_name",label:"Business name",required:true,placeholder:"Your business name"},
   {name:"contact_name",label:"Your name",required:false,placeholder:"Your name"},
@@ -22,23 +29,90 @@ export default function IntakeForm(){
   const [values,setValues]=useState<Record<string,string>>({});
   const [status,setStatus]=useState<"idle"|"sending"|"success"|"error">("idle");
   const [message,setMessage]=useState("");
+  const [generatedContent,setGeneratedContent]=useState<GeneratedContent|null>(null);
+
   function update(name:string,value:string){setValues(v=>({...v,[name]:value}));}
+
   async function submit(e:React.FormEvent<HTMLFormElement>){
-    e.preventDefault();setStatus("sending");setMessage("");
+    e.preventDefault();
+    setStatus("sending");
+    setMessage("");
+    setGeneratedContent(null);
     try{
-      const response=await fetch("/api/intake",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(values)});
+      const response=await fetch("/api/intake",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(values)
+      });
       const data=await response.json();
-      if(!response.ok)throw new Error(data.error||"We couldn't save your request. Please try again.");
-      setStatus("success");setMessage("Your business details have been received. We'll prepare the next step for your package preview. No payment has been taken.");
+      if(!response.ok) throw new Error(data.error||"We couldn't prepare your package. Please try again.");
+      if(!data.generated_content) throw new Error("Your request was saved, but the preview was not returned. Please contact support.");
+      setGeneratedContent(data.generated_content as GeneratedContent);
+      setStatus("success");
+      setMessage("Your AI-generated package preview is ready. Review the ideas below. No payment has been taken.");
       setValues({});
-    }catch(error){setStatus("error");setMessage(error instanceof Error?error.message:"Something went wrong. Please try again.");}
+    }catch(error){
+      setStatus("error");
+      setMessage(error instanceof Error?error.message:"Something went wrong. Please try again.");
+    }
   }
-  return <div className="contactcard intake-card"><Sparkles/><h3>Start your content package</h3><p>Share a few details about your business. This request is free; payment comes later, after you review your package.</p>
-    {status==="success"?<div role="status" className="intake-success"><CheckCircle2 size={25}/><strong>Request received!</strong><span>{message}</span><button type="button" className="intake-secondary" onClick={()=>{setStatus("idle");setMessage("");}}>Submit another business</button></div>:<form onSubmit={submit} className="intake-form">
-      {fields.map(field=><label className="intake-field" key={field.name}>{field.label}{field.required&&<span aria-hidden="true"> *</span>}{field.area?<textarea required={field.required} value={values[field.name]||""} placeholder={field.placeholder} onChange={e=>update(field.name,e.target.value)} rows={3}/>:<input required={field.required} type={field.type||"text"} value={values[field.name]||""} placeholder={field.placeholder} onChange={e=>update(field.name,e.target.value)}/>}</label>)}
-      <button className="button light intake-submit" type="submit" disabled={status==="sending"}>{status==="sending"?<><LoaderCircle size={16} className="intake-spin"/> Sending…</>:<>Submit business details <ArrowRight size={16}/></>}</button>
+
+  return <div className="contactcard intake-card">
+    <Sparkles/>
+    <h3>Start your content package</h3>
+    <p>Share a few details about your business. Your AI-generated preview is free; payment comes later, after you review your package.</p>
+    {status==="success"&&generatedContent?
+      <div role="status" className="intake-success">
+        <CheckCircle2 size={25}/>
+        <strong>Your AI package preview is ready!</strong>
+        <span>{message}</span>
+        <div className="package-preview">
+          <h4>Your starter package</h4>
+          <p>12 post concepts · 12 captions · 30-day calendar · 5 campaign ideas</p>
+          <details open>
+            <summary>12 social post concepts</summary>
+            <ol>{generatedContent.post_concepts.map((post,index)=><li key={index}>
+              <strong>{post.title}</strong>
+              <p>{post.platform} · {post.hook}</p>
+              <p>{post.visual_direction}</p>
+            </li>)}</ol>
+          </details>
+          <details>
+            <summary>12 tailored captions</summary>
+            <ol>{generatedContent.captions.map((caption,index)=><li key={index}>{caption}</li>)}</ol>
+          </details>
+          <details>
+            <summary>30-day content calendar</summary>
+            <ol>{generatedContent.calendar.map((item,index)=><li key={index}>
+              <strong>Day {item.day} — {item.post_type}</strong>: {item.topic} (Caption {item.caption_number})
+            </li>)}</ol>
+          </details>
+          <details>
+            <summary>5 promotional campaign ideas</summary>
+            <ol>{generatedContent.campaign_ideas.map((campaign,index)=><li key={index}>
+              <strong>{campaign.name}</strong>
+              <p>{campaign.objective}</p>
+              <p>{campaign.execution}</p>
+            </li>)}</ol>
+          </details>
+          <p><strong>Preview only:</strong> No payment has been taken. Full package access and any downloadable graphic files will be enabled after the paid delivery workflow is connected.</p>
+        </div>
+        <button type="button" className="intake-secondary" onClick={()=>{setStatus("idle");setMessage("");setGeneratedContent(null);}}>
+          Submit another business
+        </button>
+      </div>
+    :<form onSubmit={submit} className="intake-form">
+      {fields.map(field=><label className="intake-field" key={field.name}>
+        {field.label}{field.required&&<span aria-hidden="true"> *</span>}
+        {field.area?
+          <textarea required={field.required} value={values[field.name]||""} placeholder={field.placeholder} onChange={e=>update(field.name,e.target.value)} rows={3}/>
+          :<input required={field.required} type={field.type||"text"} value={values[field.name]||""} placeholder={field.placeholder} onChange={e=>update(field.name,e.target.value)}/>}
+      </label>)}
+      <button className="button light intake-submit" type="submit" disabled={status==="sending"}>
+        {status==="sending"?<><LoaderCircle size={16} className="intake-spin"/> Creating your AI package…</>:<>Submit business details <ArrowRight size={16}/></>}
+      </button>
       {status==="error"&&<p className="intake-error" role="alert">{message}</p>}
-      <small>Your details are used to prepare your SocialBoost AI package. Submitting this form does not charge you.</small>
+      <small>Your business details are used to generate a tailored SocialBoost AI preview. Submitting this form does not charge you.</small>
     </form>}
   </div>;
 }
