@@ -1,6 +1,6 @@
 "use client";
 
-import {useState} from "react";
+import {useEffect,useState} from "react";
 
 export default function CheckoutSuccess() {
   const [sessionId,setSessionId]=useState("");
@@ -9,10 +9,9 @@ export default function CheckoutSuccess() {
   const [error,setError]=useState("");
   const [loading,setLoading]=useState(false);
 
-  useState(()=>{
-    if(typeof window!=="undefined") setSessionId(new URLSearchParams(window.location.search).get("session_id")||"");
-    return undefined;
-  });
+  useEffect(()=>{
+    setSessionId(new URLSearchParams(window.location.search).get("session_id")||"");
+  },[]);
 
   async function ask(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();
