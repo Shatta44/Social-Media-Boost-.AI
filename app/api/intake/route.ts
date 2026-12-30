@@ -63,32 +63,66 @@ Make the content specific to the business, audience, brand voice, and goals. Mak
 Business details:
 ${JSON.stringify(business)}`;
 
-    const aiResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": geminiKey
-        },
-        body: JSON.stringify({
-          contents: [{role: "user", parts: [{text: prompt}]}],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.7,
-            maxOutputTokens: 12000
-          }
-        }),
-        cache: "no-store"
-      }
-    );
+    const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+    let aiResponse: Response | null = null;
+    let lastProviderError = "";
 
-    if (!aiResponse.ok) {
-      const detail = await aiResponse.text();
-      console.error("Gemini generation failed", aiResponse.status, detail);
+    // Retry temporary provider overload/rate-limit errors, then try the fallback model.
+    for (const model of models) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          aiResponse = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": geminiKey
+              },
+              body: JSON.stringify({
+                contents: [{role: "user", parts: [{text: prompt}]}],
+                generationConfig: {
+                  responseMimeType: "application/json",
+                  temperature: 0.7,
+                  maxOutputTokens: 12000
+                }
+              }),
+              cache: "no-store",
+              signal: AbortSignal.timeout(12000)
+            }
+          );
+
+          if (aiResponse.ok) break;
+          lastProviderError = await aiResponse.text();
+          console.error("Gemini generation attempt failed", {
+            model,
+            status: aiResponse.status,
+            attempt: attempt + 1,
+            detail: lastProviderError.slice(0, 1200)
+          });
+
+          const retryable = [429, 500, 502, 503, 504].includes(aiResponse.status);
+          if (!retryable) break;
+        } catch (error) {
+          lastProviderError = error instanceof Error ? error.message : String(error);
+          console.error("Gemini request interrupted", {model, attempt: attempt + 1, error: lastProviderError});
+        }
+
+        if (attempt === 0) {
+          await new Promise(resolve => setTimeout(resolve, 900));
+        }
+      }
+
+      if (aiResponse?.ok) break;
+      if (aiResponse && ![429, 500, 502, 503, 504].includes(aiResponse.status)) break;
+      aiResponse = null;
+    }
+
+    if (!aiResponse?.ok) {
+      console.error("All Gemini models/attempts failed", lastProviderError.slice(0, 1200));
       return NextResponse.json(
-        {error: "We couldn't generate your content preview right now. Please try again shortly."},
-        {status: 502}
+        {error: "Gemini is temporarily busy. We retried and tried a backup model, but could not generate your preview. Your form details were not charged. Please try again in a few minutes."},
+        {status: 503}
       );
     }
 
