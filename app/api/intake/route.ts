@@ -197,8 +197,7 @@ ${JSON.stringify(business)}`;
     return NextResponse.json({
       ok: true,
       package_id: saved?.id ?? null,
-      package_status: saved?.package_status ?? "preview_ready",
-      generated_content: generatedContent
+      package_status: saved?.package_status ?? "preview_ready"
     }, {status: 201});
   } catch (error) {
     console.error("Intake and Gemini generation failed", error);
