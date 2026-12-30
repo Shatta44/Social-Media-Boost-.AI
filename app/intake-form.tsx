@@ -3,13 +3,6 @@
 import {useState} from "react";
 import {ArrowRight, CheckCircle2, LoaderCircle, Sparkles} from "lucide-react";
 
-type GeneratedContent = {
-  post_concepts: Array<{title: string; platform: string; hook: string; visual_direction: string}>;
-  captions: string[];
-  calendar: Array<{day: number; post_type: string; topic: string; caption_number: number}>;
-  campaign_ideas: Array<{name: string; objective: string; execution: string}>;
-};
-
 const fields = [
   {name:"business_name",label:"Business name",required:true,placeholder:"Your business name"},
   {name:"contact_name",label:"Your name",required:false,placeholder:"Your name"},
@@ -29,7 +22,7 @@ export default function IntakeForm(){
   const [values,setValues]=useState<Record<string,string>>({});
   const [status,setStatus]=useState<"idle"|"sending"|"success"|"error">("idle");
   const [message,setMessage]=useState("");
-  const [generatedContent,setGeneratedContent]=useState<GeneratedContent|null>(null);
+  const [previewReady,setPreviewReady]=useState(false);
   const [packageId,setPackageId]=useState<string|null>(null);
   const [checkoutLoading,setCheckoutLoading]=useState(false);
   const [checkoutError,setCheckoutError]=useState("");
@@ -40,7 +33,7 @@ export default function IntakeForm(){
     e.preventDefault();
     setStatus("sending");
     setMessage("");
-    setGeneratedContent(null);
+    setPreviewReady(false);
     try{
       const response=await fetch("/api/intake",{
         method:"POST",
@@ -59,8 +52,8 @@ export default function IntakeForm(){
         throw new Error(`The server returned an unexpected response (HTTP ${response.status}). Please try again. If this continues, send support the time of the attempt.`);
       }
       if(!response.ok) throw new Error(typeof data.error==="string"?data.error:"We couldn't prepare your package. Please try again.");
-      if(!data.generated_content) throw new Error("Your request was saved, but the preview was not returned. Please contact support.");
-      setGeneratedContent(data.generated_content as GeneratedContent);
+      if(typeof data.package_id!=="string"||!data.package_id) throw new Error("Your package was prepared, but we couldn't create its secure folder. Please try again.");
+      setPreviewReady(true);
       setPackageId(typeof data.package_id==="string"?data.package_id:null);
       setStatus("success");
       setMessage("Your AI-generated package preview is ready. Review the ideas below. No payment has been taken.");
@@ -75,7 +68,7 @@ export default function IntakeForm(){
     <Sparkles/>
     <h3>Start your content package</h3>
     <p>Share a few details about your business. Your AI-generated preview is free; payment comes later, after you review your package.</p>
-    {status==="success"&&generatedContent?
+    {status==="success"&&previewReady?
       <div role="status" className="intake-success">
         <CheckCircle2 size={25}/>
         <strong>Your AI package preview is ready!</strong>
@@ -107,7 +100,7 @@ export default function IntakeForm(){
           {checkoutLoading?"Opening secure checkout…":"Unlock my folder · Pay $250"}
         </button>
         {checkoutError&&<p className="intake-error" role="alert">{checkoutError}</p>}
-        <button type="button" className="intake-secondary" onClick={()=>{setStatus("idle");setMessage("");setGeneratedContent(null);setPackageId(null);setCheckoutError("");}}>
+        <button type="button" className="intake-secondary" onClick={()=>{setStatus("idle");setMessage("");setPreviewReady(false);setPackageId(null);setCheckoutError("");}}>
           Submit another business
         </button>
       </div>
