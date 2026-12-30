@@ -24,6 +24,7 @@ export default function CheckoutSuccess(){
  const [downloadMenu,setDownloadMenu]=useState(false);
  const [actionNotice,setActionNotice]=useState("");
  const [profileOpen,setProfileOpen]=useState(false);
+ const [dashboardOpen,setDashboardOpen]=useState(false);
 
  useEffect(()=>{setSessionId(new URLSearchParams(window.location.search).get("session_id")||"");},[]);
  useEffect(()=>{
@@ -126,6 +127,26 @@ export default function CheckoutSuccess(){
  const card={background:"linear-gradient(145deg,rgba(13,17,57,.88),rgba(18,10,61,.82))",backdropFilter:"blur(18px)",border:"1px solid rgba(72,218,255,.62)",borderRadius:17,boxShadow:"0 0 0 1px rgba(176,55,255,.14),0 10px 36px rgba(0,0,0,.32),inset 0 0 28px rgba(69,65,255,.09)"};
  if(loading||loadError||!pkg){
   return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:24,background:"#f5f4fb",fontFamily:"Arial,sans-serif",color:"#161b42"}}><section style={{...card,maxWidth:520,padding:32,textAlign:"center"}}><div style={{fontSize:13,fontWeight:800,letterSpacing:2,color:"#7749df"}}>SOCIALBOOST AI CUSTOMER STUDIO</div><h1>{loading?"Preparing your customer dashboard":loadError?"We couldn't load your package":"Payment session missing"}</h1><p style={{color:"#626781",lineHeight:1.6}}>{loading?"Verifying your payment and loading your purchased content…":loadError||"Please reopen the secure return link from your Stripe checkout."}</p>{loadError&&<button onClick={()=>window.location.reload()} style={{padding:"12px 18px",border:0,borderRadius:10,background:"#6744df",color:"#fff",fontWeight:700}}>Try again</button>}</section></main>;
+ }
+
+ if(!dashboardOpen){
+  return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:22,backgroundColor:"#080521",backgroundImage:"linear-gradient(145deg,rgba(8,4,35,.78),rgba(18,5,53,.72)),url(/cyberpunk-hologram.svg)",backgroundSize:"cover",backgroundPosition:"center",color:"#fff",fontFamily:"Arial,sans-serif"}}>
+   <section style={{width:"min(100%,620px)",padding:20,borderRadius:24,border:"1px solid rgba(81,221,255,.65)",background:"rgba(12,8,48,.91)",boxShadow:"0 0 55px rgba(112,48,255,.28)",textAlign:"center"}}>
+    <div style={{fontSize:11,fontWeight:900,letterSpacing:2,color:"#80eaff"}}>SOCIALBOOST AI · SECURE DELIVERY</div>
+    <div style={{position:"relative",overflow:"hidden",borderRadius:17,margin:"15px auto",maxWidth:430,aspectRatio:"1 / 1",background:"#17083e"}}>
+     <img src="/socialboost-preview-folder.webp" alt="Your SocialBoost AI preview package cover" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>
+     <div style={{position:"absolute",left:12,right:12,bottom:12,padding:11,borderRadius:12,background:"rgba(28,8,65,.82)",border:"1px solid rgba(255,255,255,.4)",fontWeight:900,letterSpacing:1}}>📁 YOUR PACKAGE FOLDER · UNLOCKED</div>
+    </div>
+    <div style={{display:"inline-flex",alignItems:"center",gap:7,padding:"8px 13px",borderRadius:30,background:"rgba(14,137,91,.18)",border:"1px solid rgba(77,255,180,.6)",color:"#8affca",fontSize:11,fontWeight:900}}>✓ PAYMENT APPROVED · ACCESS GRANTED</div>
+    <h1 style={{fontSize:27,lineHeight:1.2,margin:"16px 0 8px"}}>Your content folder is unlocked.</h1>
+    <p style={{fontSize:13,lineHeight:1.65,color:"#d1d3f3",margin:"0 auto 16px",maxWidth:450}}>Stripe confirmed your payment. Your complete package is now available, including all post concepts, captions, the 30-day calendar, campaign ideas and downloads.</p>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:9,textAlign:"left",margin:"0 auto 18px",maxWidth:440}}>
+     {[["12","Post concepts"],["12","Captions"],["30","Calendar days"],["5","Campaign ideas"]].map(([n,label])=><div key={label} style={{padding:12,borderRadius:11,background:"rgba(255,255,255,.07)",border:"1px solid rgba(91,213,255,.25)"}}><b style={{display:"block",fontSize:21,color:"#f6a6ff"}}>{n}</b><span style={{fontSize:11,color:"#e2e2ff"}}>{label}</span></div>)}
+    </div>
+    <button onClick={()=>setDashboardOpen(true)} style={{width:"100%",maxWidth:440,border:0,borderRadius:12,padding:"15px 18px",background:"linear-gradient(100deg,#6545e8,#d13fba)",boxShadow:"0 0 25px rgba(196,65,255,.28)",color:"#fff",fontSize:14,fontWeight:900,cursor:"pointer"}}>Open my customer dashboard →</button>
+    <p style={{fontSize:10,color:"#9fa8d8",margin:"12px 0 0"}}>Your full content remains protected behind this verified payment session.</p>
+   </section>
+  </main>;
  }
 
  const Stat=({icon:Icon,label,value,sub}:{icon:typeof Users;label:string;value:string;sub:string})=><div style={{...card,padding:18,display:"flex",alignItems:"center",gap:13,minWidth:0}}><div style={{width:42,height:42,borderRadius:13,display:"grid",placeItems:"center",background:"rgba(117,57,255,.28)",color:"#6948db"}}><Icon size={20}/></div><div style={{minWidth:0}}><div style={{fontSize:12,color:"#777b94"}}>{label}</div><strong style={{display:"block",fontSize:25,color:"#f7f4ff",marginTop:3}}>{value}</strong><div style={{fontSize:11,color:"#aab1d8",marginTop:3}}>{sub}</div></div></div>;
