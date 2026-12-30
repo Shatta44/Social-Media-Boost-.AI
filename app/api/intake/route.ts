@@ -25,10 +25,11 @@ export async function POST(request: Request) {
       return NextResponse.json({error: "Please enter a valid email address."}, {status: 400});
     }
 
-    const openaiKey = process.env.OPENAI_API_KEY;
+    const geminiKey = process.env.GEMINI_API_KEY;
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    if (!openaiKey) {
+
+    if (!geminiKey) {
       return NextResponse.json({error: "AI generation is not configured yet. Please try again later."}, {status: 503});
     }
     if (!supabaseUrl || !supabaseKey) {
@@ -49,33 +50,42 @@ export async function POST(request: Request) {
       if (value) business[key] = value;
     }
 
-    const aiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${openaiKey}`
-      },
-      body: JSON.stringify({
-        model: "gpt-4.1-mini",
-        response_format: {type: "json_object"},
-        temperature: 0.7,
-        messages: [
-          {
-            role: "system",
-            content: "You are a senior social media strategist. Create practical, original marketing content using only the business facts provided. Never invent awards, credentials, guarantees, prices, locations, testimonials, or claims. Return valid JSON only, with exactly these keys: post_concepts (array of exactly 12 objects with title, platform, hook, visual_direction), captions (array of exactly 12 strings), calendar (array of exactly 30 objects with day, post_type, topic, caption_number), campaign_ideas (array of exactly 5 objects with name, objective, execution). Keep each item specific to the business, audience, brand voice, and goals. Use caption_number values 1-12 where relevant. Do not include markdown fences."
-          },
-          {
-            role: "user",
-            content: "Create a tailored social media starter package from these business details:\n" + JSON.stringify(business)
+    const prompt = `You are a senior social media strategist. Create a practical, original social media starter package using only the business facts provided below. Never invent awards, credentials, guarantees, prices, locations, testimonials, or claims.
+
+Return one valid JSON object only, with exactly these keys:
+- post_concepts: array of exactly 12 objects, each with title, platform, hook, visual_direction (all strings)
+- captions: array of exactly 12 strings
+- calendar: array of exactly 30 objects, each with day (number 1 through 30), post_type, topic, caption_number (number 1 through 12)
+- campaign_ideas: array of exactly 5 objects, each with name, objective, execution (all strings)
+
+Make the content specific to the business, audience, brand voice, and goals. Make ideas practical for a small business. Do not use markdown fences or add text outside the JSON object.
+
+Business details:
+${JSON.stringify(business)}`;
+
+    const aiResponse = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": geminiKey
+        },
+        body: JSON.stringify({
+          contents: [{role: "user", parts: [{text: prompt}]}],
+          generationConfig: {
+            responseMimeType: "application/json",
+            temperature: 0.7,
+            maxOutputTokens: 12000
           }
-        ]
-      }),
-      cache: "no-store"
-    });
+        }),
+        cache: "no-store"
+      }
+    );
 
     if (!aiResponse.ok) {
       const detail = await aiResponse.text();
-      console.error("OpenAI generation failed", aiResponse.status, detail);
+      console.error("Gemini generation failed", aiResponse.status, detail);
       return NextResponse.json(
         {error: "We couldn't generate your content preview right now. Please try again shortly."},
         {status: 502}
@@ -83,9 +93,12 @@ export async function POST(request: Request) {
     }
 
     const aiData = await aiResponse.json();
-    const rawContent = aiData.choices?.[0]?.message?.content;
-    if (typeof rawContent !== "string") {
-      console.error("OpenAI returned no message content");
+    const rawContent = aiData.candidates?.[0]?.content?.parts
+      ?.map((part: {text?: string}) => part.text ?? "")
+      .join("");
+
+    if (typeof rawContent !== "string" || !rawContent.trim()) {
+      console.error("Gemini returned no message content", aiData.promptFeedback ?? null);
       return NextResponse.json({error: "The AI returned an incomplete preview. Please try again."}, {status: 502});
     }
 
@@ -98,6 +111,7 @@ export async function POST(request: Request) {
     try {
       generatedContent = JSON.parse(rawContent);
     } catch {
+      console.error("Gemini returned invalid JSON");
       return NextResponse.json({error: "The AI preview could not be read. Please submit again."}, {status: 502});
     }
 
@@ -107,7 +121,7 @@ export async function POST(request: Request) {
       !Array.isArray(generatedContent.calendar) || generatedContent.calendar.length !== 30 ||
       !Array.isArray(generatedContent.campaign_ideas) || generatedContent.campaign_ideas.length !== 5
     ) {
-      console.error("OpenAI returned an incomplete package");
+      console.error("Gemini returned an incomplete package");
       return NextResponse.json({error: "The AI created an incomplete package. Please try again."}, {status: 502});
     }
 
@@ -147,7 +161,7 @@ export async function POST(request: Request) {
       generated_content: generatedContent
     }, {status: 201});
   } catch (error) {
-    console.error("Intake and AI generation failed", error);
+    console.error("Intake and Gemini generation failed", error);
     return NextResponse.json(
       {error: "Something went wrong while preparing your package. Please try again."},
       {status: 500}
