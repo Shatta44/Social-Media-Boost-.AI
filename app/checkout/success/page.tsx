@@ -48,7 +48,7 @@ export default function CheckoutSuccess(){
  const calendar=content?.calendar||[];
  const campaigns=content?.campaign_ideas||[];
  const title=pkg?.business_name||"Your business";
- const initials=title.split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")||"SB";
+ const initials=title.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")||"SB";
  const completion=useMemo(()=>Math.round(([posts.length===12,captions.length===12,calendar.length===30,campaigns.length===5].filter(Boolean).length/4)*100),[posts.length,captions.length,calendar.length,campaigns.length]);
 
  async function askAssistant(e:React.FormEvent<HTMLFormElement>){
