@@ -68,9 +68,12 @@ ${JSON.stringify(business)}`;
     let aiResponse: Response | null = null;
     let lastProviderError = "";
 
-    // Retry temporary provider overload/rate-limit errors, then try the fallback model.
-    for (const model of models) {
-      for (let attempt = 0; attempt < 1; attempt++) {
+    // Use a bounded retry budget so transient 503/429 errors can recover
+    // without exceeding the Vercel function's 60-second execution window.
+    for (let modelIndex = 0; modelIndex < models.length; modelIndex++) {
+      const model = models[modelIndex];
+      const attemptsForModel = modelIndex === 0 ? 2 : 1;
+      for (let attempt = 0; attempt < attemptsForModel; attempt++) {
         try {
           aiResponse = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -85,11 +88,11 @@ ${JSON.stringify(business)}`;
                 generationConfig: {
                   responseMimeType: "application/json",
                   temperature: 0.7,
-                  maxOutputTokens: 12000
+                  maxOutputTokens: 10000
                 }
               }),
               cache: "no-store",
-              signal: AbortSignal.timeout(45000)
+              signal: AbortSignal.timeout(18000)
             }
           );
 
@@ -104,11 +107,16 @@ ${JSON.stringify(business)}`;
 
           const retryable = [429, 500, 502, 503, 504].includes(aiResponse.status);
           if (!retryable) break;
+          if (attempt + 1 < attemptsForModel) {
+            await new Promise(resolve => setTimeout(resolve, 1200));
+          }
         } catch (error) {
           lastProviderError = error instanceof Error ? error.message : String(error);
           console.error("Gemini request interrupted", {model, attempt: attempt + 1, error: lastProviderError});
+          if (attempt + 1 < attemptsForModel) {
+            await new Promise(resolve => setTimeout(resolve, 1200));
+          }
         }
-
       }
 
       if (aiResponse?.ok) break;
