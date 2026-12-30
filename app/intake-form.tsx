@@ -86,7 +86,7 @@ export default function IntakeForm(){
             <div style={{position:"absolute",left:12,right:12,bottom:12,padding:"10px 12px",borderRadius:11,background:"rgba(24,8,62,.82)",border:"1px solid rgba(255,255,255,.35)",color:"#fff",fontWeight:800,textAlign:"center",backdropFilter:"blur(8px)"}}>🔒 LOCKED PACKAGE PREVIEW</div>
           </div>
           <div style={{display:"flex",alignItems:"center",gap:9,marginTop:15,color:"#fff"}}>
-            <span style={{fontSize:25}}>📁</span><div><h4 style={{margin:0,fontSize:17}}>Your private content folder</h4><p style={{margin:"4px 0 0",fontSize:11,color:"#d6c9ff"}}>Prepared for {values.business_name||"your business"}</p></div>
+            <span style={{fontSize:25}}>📁</span><div><h4 style={{margin:0,fontSize:17}}>Your private content folder</h4><p style={{margin:"4px 0 0",fontSize:11,color:"#d6c9ff"}}>Prepared for your business</p></div>
           </div>
           <p style={{fontSize:12,lineHeight:1.6,color:"#e2dcff",margin:"12px 0"}}>Your custom package is ready. This preview shows what's included while keeping the actual content protected until payment is confirmed.</p>
           <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8}}>
