@@ -30,6 +30,9 @@ export default function IntakeForm(){
   const [status,setStatus]=useState<"idle"|"sending"|"success"|"error">("idle");
   const [message,setMessage]=useState("");
   const [generatedContent,setGeneratedContent]=useState<GeneratedContent|null>(null);
+  const [packageId,setPackageId]=useState<string|null>(null);
+  const [checkoutLoading,setCheckoutLoading]=useState(false);
+  const [checkoutError,setCheckoutError]=useState("");
 
   function update(name:string,value:string){setValues(v=>({...v,[name]:value}));}
 
@@ -58,6 +61,7 @@ export default function IntakeForm(){
       if(!response.ok) throw new Error(typeof data.error==="string"?data.error:"We couldn't prepare your package. Please try again.");
       if(!data.generated_content) throw new Error("Your request was saved, but the preview was not returned. Please contact support.");
       setGeneratedContent(data.generated_content as GeneratedContent);
+      setPackageId(typeof data.package_id==="string"?data.package_id:null);
       setStatus("success");
       setMessage("Your AI-generated package preview is ready. Review the ideas below. No payment has been taken.");
       setValues({});
@@ -107,7 +111,20 @@ export default function IntakeForm(){
           </details>
           <p><strong>Preview only:</strong> No payment has been taken. Full package access and any downloadable graphic files will be enabled after the paid delivery workflow is connected.</p>
         </div>
-        <button type="button" className="intake-secondary" onClick={()=>{setStatus("idle");setMessage("");setGeneratedContent(null);}}>
+        <button type="button" className="button light intake-submit" disabled={!packageId||checkoutLoading} onClick={async()=>{
+          if(!packageId)return;
+          setCheckoutLoading(true);setCheckoutError("");
+          try{
+            const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({package_id:packageId})});
+            const data=await response.json() as {url?:string;error?:string};
+            if(!response.ok||!data.url)throw new Error(data.error||"Unable to open secure checkout.");
+            window.location.assign(data.url);
+          }catch(error){setCheckoutError(error instanceof Error?error.message:"Unable to open checkout.");setCheckoutLoading(false);}
+        }}>
+          {checkoutLoading?"Opening secure checkout…":"Approve package and pay $250"}
+        </button>
+        {checkoutError&&<p className="intake-error" role="alert">{checkoutError}</p>}
+        <button type="button" className="intake-secondary" onClick={()=>{setStatus("idle");setMessage("");setGeneratedContent(null);setPackageId(null);setCheckoutError("");}}>
           Submit another business
         </button>
       </div>
