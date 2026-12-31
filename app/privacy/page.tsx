@@ -55,8 +55,7 @@ export default function PrivacyPage() {
       <p>We may update this policy as the service changes. We will update the date at the top when changes are made.</p>
 
       <h2>9. Contact us</h2>
-      <p>For privacy questions or requests, contact us at <a href="mailto:shattadavies19@gmail.com">shattadavies19@gmail.com</a>.</p>
-      <p style={{ marginTop: 40, color: "#a9bbd0", fontSize: 14 }}>This policy should be reviewed and updated to reflect the service’s actual data practices before public launch.</p>
+      <p>For privacy questions or requests, contact us at <a href="mailto:jeremydavies019@gmail.com">jeremydavies019@gmail.com</a>.</p>
     </main>
   );
 }
