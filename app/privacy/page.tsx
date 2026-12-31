@@ -7,8 +7,17 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="privacy-policy" style={{ maxWidth: 880, margin: "0 auto", padding: "56px 24px", color: "#172033", lineHeight: 1.7 }}>
-      <Link href="/" style={{ color: "#2563eb", textDecoration: "none" }}>← Back to SocialBoost AI</Link>
+    <main className="privacy-policy" style={{ maxWidth: 1120, margin: "28px auto", padding: "clamp(28px, 5vw, 64px)", color: "#eaf3ff", lineHeight: 1.7, backgroundColor: "#061426", backgroundImage: "linear-gradient(90deg, rgba(4,15,29,.97) 0%, rgba(4,15,29,.91) 48%, rgba(4,15,29,.62) 100%), url('/privacy-shield.jpg')", backgroundPosition: "center, right top", backgroundSize: "cover, min(76%, 850px) auto", backgroundRepeat: "no-repeat", border: "1px solid rgba(90,177,255,.28)", borderRadius: 24, boxShadow: "0 24px 70px rgba(0,0,0,.35)", overflow: "hidden" }}>
+      <style>{`
+        .privacy-policy h1,.privacy-policy h2 { color:#f4f8ff!important; font-family:Manrope,Arial,sans-serif!important; letter-spacing:-.8px!important; }
+        .privacy-policy h1 { font-size:clamp(34px,5vw,52px)!important; line-height:1.12!important; }
+        .privacy-policy h2 { font-size:clamp(21px,2.5vw,26px)!important; line-height:1.3!important; border-bottom:1px solid rgba(87,176,255,.2); padding-bottom:9px; margin-top:34px!important; }
+        .privacy-policy p,.privacy-policy li { color:#d5e2f1!important; font-family:'DM Sans',Arial,sans-serif!important; font-size:15px!important; line-height:1.8!important; }
+        .privacy-policy strong { color:#f5f9ff!important; }
+        .privacy-policy a { color:#56bdff!important; }
+        @media(max-width:600px) { .privacy-policy { margin:10px!important; padding:25px 18px!important; border-radius:17px!important; background-image:linear-gradient(90deg,rgba(4,15,29,.96),rgba(4,15,29,.88)),url('/privacy-shield.jpg')!important; background-size:cover,auto 55%!important; background-position:center,right top!important; } .privacy-policy h1 {font-size:34px!important;} .privacy-policy h2 {font-size:21px!important;} .privacy-policy p,.privacy-policy li {font-size:14px!important;} }
+      `}</style>
+      <Link href="/" style={{ color: "#56bdff", textDecoration: "none" }}>← Back to SocialBoost AI</Link>
       <h1 style={{ fontSize: 38, lineHeight: 1.2, marginTop: 28 }}>Privacy Policy</h1>
       <p><strong>Last updated:</strong> December 31, 2026</p>
       <p>SocialBoost AI (“we,” “our,” or “us”) respects your privacy. This policy explains what information may be processed when you use SocialBoost AI and how it is used.</p>
@@ -47,7 +56,7 @@ export default function PrivacyPage() {
 
       <h2>9. Contact us</h2>
       <p>For privacy questions or requests, contact us at <a href="mailto:shattadavies19@gmail.com">shattadavies19@gmail.com</a>.</p>
-      <p style={{ marginTop: 40, color: "#64748b", fontSize: 14 }}>This policy should be reviewed and updated to reflect the service’s actual data practices before public launch.</p>
+      <p style={{ marginTop: 40, color: "#a9bbd0", fontSize: 14 }}>This policy should be reviewed and updated to reflect the service’s actual data practices before public launch.</p>
     </main>
   );
 }
