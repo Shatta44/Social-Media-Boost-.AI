@@ -174,22 +174,22 @@ export default function CheckoutSuccess(){
       <div className="resource-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:12}}>
         <article style={{...card,padding:0,overflow:"hidden",minWidth:0}}>
           <div style={{height:126,background:"linear-gradient(135deg,#10134c,#30115d)",display:"block",position:"relative",overflow:"hidden",borderBottom:"1px solid rgba(54,222,255,.35)"}}>
-            <img src="/socialboost-exact-gallery.jpg" alt="Neon content calendar" loading="eager" decoding="async" style={{width:"200%",height:"200%",objectFit:"cover",display:"block",position:"absolute",left:"0%",top:"0%",maxWidth:"none"}} />
+            <div role="img" aria-label="Neon content calendar" style={{position:"absolute",inset:0,width:"100%",height:"100%",backgroundImage:"url('/socialboost-exact-gallery.jpg')",backgroundSize:"200% 200%",backgroundPosition:"0% 0%",backgroundRepeat:"no-repeat"}} />
           </div><div style={{padding:12}}><b style={{display:"block",fontSize:12,color:"#fff"}}>Content calendar</b><p style={{fontSize:10,lineHeight:1.5,color:"#c3c8eb",margin:"5px 0 0"}}>Plan posts and stay consistent all month.</p></div>
         </article>
         <article style={{...card,padding:0,overflow:"hidden",minWidth:0}}>
           <div style={{height:126,background:"linear-gradient(135deg,#10134c,#30115d)",display:"block",position:"relative",overflow:"hidden",borderBottom:"1px solid rgba(235,73,255,.4)"}}>
-            <img src="/socialboost-exact-gallery.jpg" alt="Neon books and learning resources" loading="eager" decoding="async" style={{width:"200%",height:"200%",objectFit:"cover",display:"block",position:"absolute",left:"0%",top:"-100%",maxWidth:"none"}} />
+            <div role="img" aria-label="Neon books and learning resources" style={{position:"absolute",inset:0,width:"100%",height:"100%",backgroundImage:"url('/socialboost-exact-gallery.jpg')",backgroundSize:"200% 200%",backgroundPosition:"0% 100%",backgroundRepeat:"no-repeat"}} />
           </div><div style={{padding:12}}><b style={{display:"block",fontSize:12,color:"#fff"}}>Books & learning</b><p style={{fontSize:10,lineHeight:1.5,color:"#c3c8eb",margin:"5px 0 0"}}>Build your marketing and brand knowledge.</p></div>
         </article>
         <article style={{...card,padding:0,overflow:"hidden",minWidth:0}}>
           <div style={{height:126,background:"linear-gradient(135deg,#10134c,#30115d)",display:"block",position:"relative",overflow:"hidden",borderBottom:"1px solid rgba(54,222,255,.35)"}}>
-            <img src="/socialboost-exact-gallery.jpg" alt="Neon creative studio" loading="eager" decoding="async" style={{width:"200%",height:"200%",objectFit:"cover",display:"block",position:"absolute",left:"-100%",top:"0%",maxWidth:"none"}} />
+            <div role="img" aria-label="Neon creative studio" style={{position:"absolute",inset:0,width:"100%",height:"100%",backgroundImage:"url('/socialboost-exact-gallery.jpg')",backgroundSize:"200% 200%",backgroundPosition:"100% 0%",backgroundRepeat:"no-repeat"}} />
           </div><div style={{padding:12}}><b style={{display:"block",fontSize:12,color:"#fff"}}>Creative studio</b><p style={{fontSize:10,lineHeight:1.5,color:"#c3c8eb",margin:"5px 0 0"}}>Turn post ideas into eye-catching visuals.</p></div>
         </article>
         <article style={{...card,padding:0,overflow:"hidden",minWidth:0}}>
           <div style={{height:126,background:"linear-gradient(135deg,#10134c,#30115d)",display:"block",position:"relative",overflow:"hidden",borderBottom:"1px solid rgba(235,73,255,.4)"}}>
-            <img src="/socialboost-exact-gallery.jpg" alt="Neon campaign toolkit" loading="eager" decoding="async" style={{width:"200%",height:"200%",objectFit:"cover",display:"block",position:"absolute",left:"-100%",top:"-100%",maxWidth:"none"}} />
+            <div role="img" aria-label="Neon campaign toolkit" style={{position:"absolute",inset:0,width:"100%",height:"100%",backgroundImage:"url('/socialboost-exact-gallery.jpg')",backgroundSize:"200% 200%",backgroundPosition:"100% 100%",backgroundRepeat:"no-repeat"}} />
           </div><div style={{padding:12}}><b style={{display:"block",fontSize:12,color:"#fff"}}>Campaign toolkit</b><p style={{fontSize:10,lineHeight:1.5,color:"#c3c8eb",margin:"5px 0 0"}}>Organize promotions and reach your audience.</p></div>
         </article>
       </div>
