@@ -18,7 +18,7 @@ export default function CheckoutSuccess(){
  const [loading,setLoading]=useState(true);
  const [loadError,setLoadError]=useState("");
  const [request,setRequest]=useState("");
- const [messages,setMessages]=useState<Message[]>([{role:"assistant",text:"Hi! I'm your SocialBoost AI implementation partner. I can help turn your package into ready-to-use posts, refine captions, plan campaigns, and organize your posting schedule. What would you like to work on first?"}]);
+ const [messages,setMessages]=useState<Message[]>([{role:"assistant",text:"Hi! I’m your SocialBoost AI marketing partner. I’ve got your business and content package ready. We can work through ideas together—edit a caption, improve a post, plan a campaign, or talk through your next marketing move. What would you like to start with?"}]);
  const [asking,setAsking]=useState(false);
  const [chatError,setChatError]=useState("");
  const [downloadMenu,setDownloadMenu]=useState(false);
@@ -56,7 +56,7 @@ export default function CheckoutSuccess(){
   e.preventDefault();if(!request.trim()||!sessionId||asking)return;
   const userText=request.trim();setMessages(old=>[...old,{role:"user",text:userText}]);setRequest("");setAsking(true);setChatError("");
   try{
-   const response=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_id:sessionId,message:userText})});
+   const response=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_id:sessionId,message:userText,history:[...messages,{role:"user" as const,text:userText}].map(({role,text})=>({role,text}))})});
    const data=await response.json() as {answer?:string;error?:string};
    if(!response.ok||!data.answer)throw new Error(data.error||"The assistant couldn't respond.");
    setMessages(old=>[...old,{role:"assistant",text:data.answer!}]);
