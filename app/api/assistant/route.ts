@@ -54,7 +54,11 @@ export async function GET(request:Request) {
 
 export async function POST(request: Request) {
   try {
-    const {session_id,message}=await request.json() as {session_id?:unknown;message?:unknown};
+    const {session_id,message,history}=await request.json() as {
+      session_id?:unknown;
+      message?:unknown;
+      history?:unknown;
+    };
     if(typeof session_id!=="string" || typeof message!=="string" || !message.trim()) return NextResponse.json({error:"A payment session and request are required."},{status:400});
     if(message.length>5000) return NextResponse.json({error:"Please keep each request under 5,000 characters."},{status:400});
     const geminiKey=process.env.GEMINI_API_KEY;
@@ -63,16 +67,23 @@ export async function POST(request: Request) {
     const result=await loadPaidPackage(session_id);
     if("error" in result) return NextResponse.json({error:result.error},{status:result.status});
     const pkg=result.pkg;
-    const prompt=`You are SocialBoost AI's implementation assistant. Help the paying customer put their purchased social-media package into action. Use their package and business context. Give practical, clear, step-by-step help; create requested captions, content edits, campaign plans, checklists, posting instructions, creative briefs, and schedules. Ask only for essential missing information. Never claim to have published, scheduled, purchased ads, accessed an account, or completed an external action unless an authorized integration actually did so. For actions requiring social-platform account access, explain the required customer authorization. Do not invent business facts, testimonials, offers, results, or guarantees.
+    // Keep recent turns so follow-up questions have context without allowing oversized requests.
+    const safeHistory=Array.isArray(history)?history.slice(-20).flatMap((turn)=>{
+      if(!turn || typeof turn!=="object") return [];
+      const item=turn as {role?:unknown;text?:unknown};
+      if((item.role!=="user" && item.role!=="assistant") || typeof item.text!=="string" || !item.text.trim()) return [];
+      return [{role:item.role==="assistant"?"model":"user",parts:[{text:item.text.slice(0,5000)}]}];
+    }):[];
+    const contents=safeHistory.length?safeHistory:[{role:"user" as const,parts:[{text:message.trim()}]}];
+    const last=contents[contents.length-1];
+    if(last.role!=="user" || !last.parts?.[0]?.text?.trim()) contents.push({role:"user",parts:[{text:message.trim()}]});
+    const systemInstruction=`You are SocialBoost AI's friendly, capable conversational marketing assistant. You are speaking with a paying customer in an ongoing conversation. Remember and use the recent conversation history; understand references such as "that", "the second one", and follow-up requests without making the customer repeat themselves. Respond naturally and warmly, not like a rigid form. Ask one focused follow-up question only when needed. Help the customer use and improve their purchased social-media package: write and refine captions, create post variations, explain visuals, plan campaigns, develop posting schedules, and give practical marketing guidance. Tailor advice to the verified business profile and package below. Be honest, do not invent business facts, testimonials, offers, results, or guarantees. Never claim to publish, schedule, buy ads, access accounts, or complete external actions unless an authorized integration actually performed them. If an action needs social-platform access, explain that customer authorization is required.
 
-Business and purchased package:
-${JSON.stringify(pkg)}
-
-Customer request:
-${message.trim()}`;
+Verified business and purchased package:
+${JSON.stringify(pkg)}`;
     const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":geminiKey},
-      body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.65,maxOutputTokens:2500}}),
+      body:JSON.stringify({systemInstruction:{parts:[{text:systemInstruction}]},contents,generationConfig:{temperature:0.75,maxOutputTokens:3000}}),
       cache:"no-store",signal:AbortSignal.timeout(45000)
     });
     if(!response.ok){console.error("Implementation assistant Gemini error",response.status,(await response.text()).slice(0,1000));return NextResponse.json({error:"The assistant is busy right now. Please try again shortly."},{status:503});}
