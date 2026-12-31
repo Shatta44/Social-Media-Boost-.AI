@@ -6,7 +6,7 @@ import {Activity,ArrowDownToLine,ArrowUpRight,BarChart3,Bell,CalendarDays,CheckC
 type Post={title?:string;platform?:string;hook?:string;visual_direction?:string};
 type CalendarItem={day?:number;post_type?:string;topic?:string;caption_number?:number};
 type Campaign={name?:string;objective?:string;execution?:string};
-type PackageData={business_name?:string;industry?:string;email?:string;target_audience?:string;brand_voice?:string;content_goals?:string;generated_content?:{post_concepts?:Post[];captions?:string[];calendar?:CalendarItem[];campaign_ideas?:Campaign[]}};
+type PackageData={business_name?:string;business_description?:string;industry?:string;email?:string;website?:string;services?:string|string[];special_offer?:string;target_audience?:string;brand_voice?:string;content_goals?:string;generated_content?:{post_concepts?:Post[];captions?:string[];calendar?:CalendarItem[];campaign_ideas?:Campaign[]}};
 type Message={role:"assistant"|"user";text:string};
 
 const nav=[{id:"overview",label:"Overview",icon:LayoutDashboard},{id:"content",label:"Content library",icon:FolderOpen},{id:"calendar",label:"Content calendar",icon:CalendarDays},{id:"campaigns",label:"Campaigns",icon:Target},{id:"assistant",label:"AI assistant",icon:Sparkles}];
@@ -67,20 +67,40 @@ export default function CheckoutSuccess(){
  function postGraphicDataUrl(index:number){
   const post=posts[index];
   const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[char]||char));
-  const themes=[
-   {bg:"#08090f",a:"#f3a51b",b:"#bd1827",tag:"PROMOTIONAL CAMPAIGN",symbol:"↗"},
-   {bg:"#05251b",a:"#f2d477",b:"#168b58",tag:"30-DAY CONTENT CALENDAR",symbol:"▦"},
-   {bg:"#061b46",a:"#f7d36c",b:"#1674d7",tag:"SOCIAL MEDIA CAPTIONS",symbol:"“"},
-   {bg:"#26005d",a:"#ff79d7",b:"#7b39e8",tag:"SOCIAL POST CONCEPTS",symbol:"✦"},
-   {bg:"#f6f2ff",a:"#7b3ce2",b:"#b18aff",tag:"GROW YOUR BUSINESS",symbol:"$"}
+  const industry=(pkg?.industry||pkg?.business_description||"business").toLowerCase();
+  const profiles=[
+   {keys:["clean","janitorial","maid"],bg:"#061d34",a:"#ffd447",b:"#0c9c91",label:"CLEANING SERVICES",icon:"clean"},
+   {keys:["health","medical","patient","clinic","dental","care"],bg:"#062a49",a:"#49d8e8",b:"#2373cf",label:"HEALTH & WELLNESS",icon:"health"},
+   {keys:["restaurant","food","cafe","bakery","catering"],bg:"#32120b",a:"#ffc45c",b:"#bb3e25",label:"FOOD & HOSPITALITY",icon:"food"},
+   {keys:["real estate","realtor","property","mortgage"],bg:"#071d3c",a:"#f4c76a",b:"#3177b8",label:"REAL ESTATE",icon:"home"},
+   {keys:["fitness","gym","training","sports"],bg:"#11162e",a:"#b5f36c",b:"#6a39c8",label:"FITNESS & TRAINING",icon:"fitness"},
+   {keys:["beauty","salon","spa","barber","skin"],bg:"#310d3b",a:"#ffb0d9",b:"#a13cc7",label:"BEAUTY & PERSONAL CARE",icon:"beauty"},
+   {keys:["retail","shop","store","ecommerce"],bg:"#201044",a:"#ffcf6d",b:"#7443d8",label:"RETAIL & E-COMMERCE",icon:"retail"}
   ];
-  const t=themes[index%themes.length];
-  const heading=esc(post?.title||"Social post concept");
-  const hook=esc(post?.hook||"Create content that connects with your audience.");
-  const brand=esc(title).slice(0,32);
-  const platform=esc(post?.platform||"SOCIAL MEDIA").toUpperCase();
-  const headingSize=heading.length>28?48:62;
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+t.bg+'"/><stop offset="1" stop-color="'+t.b+'"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+t.a+'"/><stop offset="1" stop-color="'+t.b+'"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="24"/></filter></defs><rect width="1080" height="1080" rx="48" fill="url(#bg)"/><circle cx="880" cy="210" r="250" fill="'+t.a+'" opacity=".16" filter="url(#glow)"/><circle cx="120" cy="900" r="300" fill="'+t.b+'" opacity=".28" filter="url(#glow)"/><path d="M-80 820 Q240 580 510 790 T1180 690" fill="none" stroke="'+t.a+'" stroke-width="12" opacity=".7"/><path d="M-60 870 Q240 630 520 840 T1160 740" fill="none" stroke="#fff" stroke-width="3" opacity=".45"/><g opacity=".16" stroke="#fff" fill="none"><path d="M710 80h250v250H710zM760 130h150v150H760z"/><path d="M80 600h210v210H80z"/></g><rect x="66" y="65" width="948" height="950" rx="38" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="3"/><rect x="94" y="90" width="18" height="18" rx="9" fill="'+t.a+'"/><text x="132" y="110" font-family="Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="5" fill="#fff">'+brand+'</text><text x="132" y="165" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="6" fill="'+t.a+'">'+t.tag+'</text><path d="M132 190H470" stroke="'+t.a+'" stroke-width="5" stroke-linecap="round"/><text x="130" y="340" font-family="Arial,sans-serif" font-size="'+headingSize+'" font-weight="900" fill="#fff">'+heading.slice(0,34)+'</text><text x="130" y="405" font-family="Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="2" fill="'+t.a+'">PLAN · CREATE · CONNECT</text><g transform="translate(650 470)"><circle r="210" fill="'+t.a+'" opacity=".13"/><circle r="165" fill="none" stroke="'+t.a+'" stroke-width="5" opacity=".8"/><circle r="125" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M-90 75 L-25 -35 L35 10 L125 -125" fill="none" stroke="'+t.a+'" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M65 -125h60v60" fill="none" stroke="'+t.a+'" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><rect x="-155" y="115" width="55" height="70" rx="10" fill="'+t.a+'"/><rect x="-70" y="75" width="55" height="110" rx="10" fill="#fff" opacity=".85"/><rect x="15" y="35" width="55" height="150" rx="10" fill="'+t.b+'"/><rect x="100" y="-10" width="55" height="195" rx="10" fill="'+t.a+'"/></g><rect x="126" y="690" width="825" height="160" rx="26" fill="#fff" fill-opacity=".10" stroke="#fff" stroke-opacity=".26" stroke-width="2"/><foreignObject x="158" y="720" width="760" height="110"><div xmlns="http://www.w3.org/1999/xhtml" style="font:600 31px/1.35 Arial,sans-serif;color:#fff">'+hook.slice(0,110)+'</div></foreignObject><rect x="126" y="890" width="430" height="70" rx="35" fill="url(#gold)"/><text x="160" y="935" font-family="Arial,sans-serif" font-size="23" font-weight="900" letter-spacing="2" fill="'+(index%5===4?"#21133d":"#10101a")+'">'+platform+' · READY TO POST</text><text x="920" y="955" text-anchor="end" font-family="Arial,sans-serif" font-size="24" font-weight="800" fill="#fff">SOCIALBOOST AI</text></svg>';
+  const profile=profiles.find(p=>p.keys.some(k=>industry.includes(k)))||{bg:"#100b36",a:"#f3c96a",b:"#743fe0",label:(pkg?.industry||"BUSINESS").toUpperCase().slice(0,28),icon:"growth"};
+  const heading=esc(post?.title||"Social post concept").slice(0,52);
+  const hook=esc(post?.hook||"Create content that connects with your audience.").slice(0,180);
+  const brand=esc(title).slice(0,38);
+  const platform=esc(post?.platform||"SOCIAL MEDIA").toUpperCase().slice(0,20);
+  const offer=esc(pkg?.special_offer||pkg?.services||pkg?.business_description||pkg?.industry||"Made for your customers").toString();
+  const offerText=(Array.isArray(pkg?.services)?pkg.services.join(" · "):String(offer)).slice(0,80);
+  const initials=esc(title.split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"SB");
+  const icon=profile.icon==="clean"
+   ? '<g transform="translate(700 390)"><path d="M-80 -125h160l-12 70H-68z" fill="'+profile.a+'"/><rect x="-62" y="-55" width="124" height="215" rx="22" fill="#fff" opacity=".92"/><path d="M-25 -125v-45h95l30 30" fill="none" stroke="'+profile.a+'" stroke-width="24" stroke-linecap="round"/><path d="M-30 20h60M-30 65h60" stroke="'+profile.b+'" stroke-width="13" stroke-linecap="round"/></g>'
+   : profile.icon==="health"
+   ? '<g transform="translate(700 390)"><circle r="150" fill="'+profile.a+'" opacity=".13"/><rect x="-42" y="-135" width="84" height="270" rx="18" fill="'+profile.a+'"/><rect x="-135" y="-42" width="270" height="84" rx="18" fill="'+profile.a+'"/></g>'
+   : profile.icon==="food"
+   ? '<g transform="translate(700 390)" fill="none" stroke="'+profile.a+'" stroke-width="22" stroke-linecap="round"><path d="M-110 -140v130M-155 -140v75q0 40 45 40t45-40v-75M-110 -30v180M65 -140v290M65 -140q90 55 0 145"/></g>'
+   : profile.icon==="home"
+   ? '<g transform="translate(700 390)" fill="none" stroke="'+profile.a+'" stroke-width="24" stroke-linejoin="round"><path d="M-155 -10L0 -145 155 -10V145H-155z"/><path d="M-50 145V35H50V145M-95 10h45v45h-45zM50 10h45v45H50z"/></g>'
+   : profile.icon==="fitness"
+   ? '<g transform="translate(700 390)" stroke="'+profile.a+'" stroke-width="35" stroke-linecap="round"><path d="M-160 0H160M-120 -100v200M-75 -130v260M75 -130v260M120 -100v200"/></g>'
+   : profile.icon==="beauty"
+   ? '<g transform="translate(700 390)" fill="none" stroke="'+profile.a+'" stroke-width="20"><path d="M0 -160C35 -55 55 -35 160 0C55 35 35 55 0 160C-35 55 -55 35 -160 0C-55 -35 -35 -55 0 -160z"/><circle r="55"/></g>'
+   : profile.icon==="retail"
+   ? '<g transform="translate(700 390)" fill="none" stroke="'+profile.a+'" stroke-width="24" stroke-linejoin="round"><path d="M-125 -55h250l-22 200h-206z"/><path d="M-65 -55v-45q0-65 65-65t65 65v45"/></g>'
+   : '<g transform="translate(700 390)" fill="none" stroke="'+profile.a+'" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M-145 110V-5h75v115M-35 110V-85h75v195M75 110V-145h75v255"/><path d="M-155 -110L-55 -175 25 -125 145 -205"/><path d="M95 -205h50v50"/></g>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+profile.bg+'"/><stop offset="1" stop-color="'+profile.b+'"/></linearGradient><linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+profile.a+'"/><stop offset="1" stop-color="'+profile.b+'"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="28"/></filter></defs><rect width="1080" height="1080" rx="48" fill="url(#bg)"/><circle cx="890" cy="230" r="300" fill="'+profile.a+'" opacity=".18" filter="url(#glow)"/><circle cx="100" cy="940" r="280" fill="'+profile.b+'" opacity=".35" filter="url(#glow)"/><path d="M-80 820 Q240 580 510 790 T1180 690" fill="none" stroke="'+profile.a+'" stroke-width="12" opacity=".75"/><path d="M-60 870 Q240 630 520 840 T1160 740" fill="none" stroke="#fff" stroke-width="3" opacity=".38"/><rect x="62" y="62" width="956" height="956" rx="38" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/><rect x="100" y="92" width="70" height="70" rx="20" fill="url(#accent)"/><text x="135" y="139" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="900" fill="#10152a">'+initials+'</text><text x="190" y="120" font-family="Arial,sans-serif" font-size="29" font-weight="900" letter-spacing="2" fill="#fff">'+brand+'</text><text x="190" y="158" font-family="Arial,sans-serif" font-size="17" font-weight="800" letter-spacing="4" fill="'+profile.a+'">'+esc(profile.label)+'</text><path d="M100 190H510" stroke="'+profile.a+'" stroke-width="5" stroke-linecap="round"/><text x="100" y="310" font-family="Arial,sans-serif" font-size="20" font-weight="900" letter-spacing="5" fill="'+profile.a+'">MADE FOR YOUR BUSINESS</text><foreignObject x="95" y="345" width="570" height="250"><div xmlns="http://www.w3.org/1999/xhtml" style="font:900 66px/1.05 Arial,sans-serif;color:#fff;letter-spacing:-2px">'+heading+'</div></foreignObject>'+icon+'<rect x="95" y="670" width="890" height="155" rx="26" fill="#fff" fill-opacity=".10" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><foreignObject x="130" y="695" width="820" height="110"><div xmlns="http://www.w3.org/1999/xhtml" style="font:600 31px/1.35 Arial,sans-serif;color:#fff">'+hook+'</div></foreignObject><text x="100" y="885" font-family="Arial,sans-serif" font-size="21" font-weight="800" letter-spacing="2" fill="'+profile.a+'">'+esc(offerText.toUpperCase())+'</text><rect x="95" y="920" width="440" height="68" rx="34" fill="url(#accent)"/><text x="125" y="965" font-family="Arial,sans-serif" font-size="22" font-weight="900" letter-spacing="2" fill="#10152a">'+platform+' · READY TO POST</text><text x="965" y="965" text-anchor="end" font-family="Arial,sans-serif" font-size="21" font-weight="900" fill="#fff">SOCIALBOOST AI</text></svg>';
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
  }
  function downloadPostGraphic(index:number){
@@ -116,14 +136,7 @@ export default function CheckoutSuccess(){
  function downloadPackage(){
   if(!content)return;
   const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]||char));
-  const palette=[["#5638d5","#e75aab"],["#123f56","#45b6a7"],["#a44732","#f2b85b"],["#35235f","#b58af4"]];
-  const graphics=posts.map((post,i)=>{
-   const [a,b]=palette[i%palette.length];
-   const heading=esc(post.title||`Social post ${i+1}`);
-   const hook=esc(post.hook||"Connect with your audience.");
-   const brand=esc(title);
-   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" role="img" aria-label="${heading}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1080" height="1080" rx="48" fill="url(#g)"/><circle cx="910" cy="160" r="240" fill="#fff" opacity=".09"/><circle cx="150" cy="950" r="300" fill="#fff" opacity=".08"/><rect x="86" y="100" width="908" height="880" rx="38" fill="#10152a" opacity=".14"/><text x="130" y="190" fill="#fff" font-family="Arial,sans-serif" font-size="34" font-weight="700">${brand}</text><path d="M130 245h120" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/><text x="130" y="450" fill="#fff" font-family="Arial,sans-serif" font-size="76" font-weight="800">${heading.slice(0,34)}</text><foreignObject x="130" y="510" width="820" height="260"><div xmlns="http://www.w3.org/1999/xhtml" style="font:400 38px/1.35 Arial,sans-serif;color:white">${hook.slice(0,130)}</div></foreignObject><text x="130" y="900" fill="#fff" font-family="Arial,sans-serif" font-size="25" letter-spacing="5">SOCIALBOOST AI · POST ${String(i+1).padStart(2,"0")}</text></svg>`;
-  });
+  const graphics=posts.map((post,i)=>decodeURIComponent(postGraphicDataUrl(i).split(",")[1]||""));
   const postSections=posts.map((post,i)=>`<article class="post"><div class="art">${graphics[i]}</div><h2>${i+1}. ${esc(post.title)}</h2><p><b>Platform:</b> ${esc(post.platform)}</p><p><b>Hook:</b> ${esc(post.hook)}</p><p><b>Visual direction:</b> ${esc(post.visual_direction)}</p><p><b>Caption:</b><br/>${esc(captions[i]||"")}</p></article>`).join("");
   const calendarRows=calendar.map(x=>`<tr><td>Day ${esc(x.day)}</td><td>${esc(x.post_type)}</td><td>${esc(x.topic)}</td><td>${esc(x.caption_number)}</td></tr>`).join("");
   const campaignSections=campaigns.map((x,i)=>`<article><h3>${i+1}. ${esc(x.name)}</h3><p><b>Objective:</b> ${esc(x.objective)}</p><p><b>Execution:</b> ${esc(x.execution)}</p></article>`).join("");
