@@ -67,8 +67,9 @@ export default function CheckoutSuccess(){
  function postGraphicDataUrl(index:number){
   const post=posts[index];
   const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[char]||char));
-  const industry=(pkg?.industry||pkg?.business_description||"business").toLowerCase();
+  const industry=[pkg?.industry,pkg?.business_description,pkg?.services].flat().filter(Boolean).join(" ").toLowerCase();
   const profiles=[
+   {keys:["car wash","carwash","automotive","auto detailing","vehicle detailing","auto service","car care","vehicle"],bg:"#061b38",a:"#71e3ff",b:"#1767c7",label:"AUTOMOTIVE & CAR CARE",icon:"car"},
    {keys:["clean","janitorial","maid"],bg:"#061d34",a:"#ffd447",b:"#0c9c91",label:"CLEANING SERVICES",icon:"clean"},
    {keys:["health","medical","patient","clinic","dental","care"],bg:"#062a49",a:"#49d8e8",b:"#2373cf",label:"HEALTH & WELLNESS",icon:"health"},
    {keys:["restaurant","food","cafe","bakery","catering"],bg:"#32120b",a:"#ffc45c",b:"#bb3e25",label:"FOOD & HOSPITALITY",icon:"food"},
@@ -85,7 +86,9 @@ export default function CheckoutSuccess(){
   const offer=esc(pkg?.special_offer||pkg?.services||pkg?.business_description||pkg?.industry||"Made for your customers").toString();
   const offerText=(Array.isArray(pkg?.services)?pkg.services.join(" · "):String(offer)).slice(0,80);
   const initials=esc(title.split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"SB");
-  const icon=profile.icon==="clean"
+  const icon=profile.icon==="car"
+   ? '<g transform="translate(700 400)"><path d="M-210 45l35-105q15-42 65-42h190q52 0 75 45l55 102q35 12 35 55v78q0 25-25 25h-30a65 65 0 0 1-130 0h-115a65 65 0 0 1-130 0h-30q-25 0-25-25V105q0-45 30-60z" fill="#fff" fill-opacity=".94" stroke="'+profile.a+'" stroke-width="12"/><path d="M-125 -85h190q24 0 37 28l40 75h-330l28-75q12-28 35-28z" fill="'+profile.b+'" stroke="'+profile.a+'" stroke-width="8"/><circle cx="-145" cy="180" r="38" fill="#101c37" stroke="'+profile.a+'" stroke-width="14"/><circle cx="145" cy="180" r="38" fill="#101c37" stroke="'+profile.a+'" stroke-width="14"/><path d="M-235 -150q-35-45 0-85M-180 -175q-30-40 0-75M190 -150q35-45 0-85M245 -175q30-40 0-75" fill="none" stroke="'+profile.a+'" stroke-width="12" stroke-linecap="round"/></g>'
+   : profile.icon==="clean"
    ? '<g transform="translate(700 390)"><path d="M-80 -125h160l-12 70H-68z" fill="'+profile.a+'"/><rect x="-62" y="-55" width="124" height="215" rx="22" fill="#fff" opacity=".92"/><path d="M-25 -125v-45h95l30 30" fill="none" stroke="'+profile.a+'" stroke-width="24" stroke-linecap="round"/><path d="M-30 20h60M-30 65h60" stroke="'+profile.b+'" stroke-width="13" stroke-linecap="round"/></g>'
    : profile.icon==="health"
    ? '<g transform="translate(700 390)"><circle r="150" fill="'+profile.a+'" opacity=".13"/><rect x="-42" y="-135" width="84" height="270" rx="18" fill="'+profile.a+'"/><rect x="-135" y="-42" width="270" height="84" rx="18" fill="'+profile.a+'"/></g>'
