@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main style={{ maxWidth: 880, margin: "0 auto", padding: "56px 24px", color: "#172033", lineHeight: 1.7 }}>
+    <main className="privacy-policy" style={{ maxWidth: 880, margin: "0 auto", padding: "56px 24px", color: "#172033", lineHeight: 1.7 }}>
       <Link href="/" style={{ color: "#2563eb", textDecoration: "none" }}>← Back to SocialBoost AI</Link>
       <h1 style={{ fontSize: 38, lineHeight: 1.2, marginTop: 28 }}>Privacy Policy</h1>
       <p><strong>Last updated:</strong> December 31, 2026</p>
