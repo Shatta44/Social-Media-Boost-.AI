@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     readUrl.searchParams.set("select", "status,expires_at,updated_at");
     readUrl.searchParams.set("limit", "1");
     const response = await fetch(readUrl, {headers:{apikey:supabaseKey,Authorization:"Bearer " + supabaseKey},cache:"no-store",signal:AbortSignal.timeout(12000)});
-    if (!response.ok) throw new Error("Unable to read the saved social connection.");
+    if (!response.ok) { const details = (await response.text()).slice(0, 1200); console.error("Meta connection status Supabase response", response.status, details); throw new Error("Unable to read the saved social connection (Supabase HTTP " + response.status + ")."); }
     const rows = await response.json();
     const row = Array.isArray(rows) ? rows[0] : null;
     return NextResponse.json({connected:row?.status === "authorized",status:row?.status || "not_connected",expires_at:row?.expires_at || null,updated_at:row?.updated_at || null});
