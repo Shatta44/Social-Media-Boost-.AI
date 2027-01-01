@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import Stripe from "stripe";
 import {decryptMetaToken,requiredEnv} from "@/lib/meta-oauth";
+import {STARTER_PRICE_CENTS} from "@/lib/pricing";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -19,7 +20,7 @@ export async function POST(request:Request){
   const stripe=new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
   const session=await stripe.checkout.sessions.retrieve(sessionId);
   const packageId=session.metadata?.package_id;
-  if(session.payment_status!=="paid"||!packageId||session.currency!=="usd"||session.amount_total!==25000)return NextResponse.json({error:"A confirmed paid SocialBoost AI package is required."},{status:403});
+  if(session.payment_status!=="paid"||!packageId||session.currency!=="usd"||session.amount_total!==STARTER_PRICE_CENTS)return NextResponse.json({error:"A confirmed paid SocialBoost AI package is required."},{status:403});
 
   const supabaseUrl=requiredEnv("NEXT_PUBLIC_SUPABASE_URL");
   const supabaseKey=requiredEnv("SUPABASE_SERVICE_ROLE_KEY");
