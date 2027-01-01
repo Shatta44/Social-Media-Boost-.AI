@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import Stripe from "stripe";
+import {STARTER_PRICE_CENTS,STARTER_PRICE_USD} from "@/lib/pricing";
 
 export async function POST(request: Request) {
   const secretKey = process.env.STRIPE_SECRET_KEY;
@@ -35,11 +36,11 @@ export async function POST(request: Request) {
     const origin = new URL(request.url).origin;
     const session = await stripe.checkout.sessions.create({
       mode:"payment",
-      line_items:[{quantity:1,price_data:{currency:"usd",unit_amount:25000,product_data:{name:"SocialBoost AI — Starter Package",description:"12 social post concepts and graphics, 12 captions, a 30-day content calendar, and 5 campaign ideas."}}}],
+      line_items:[{quantity:1,price_data:{currency:"usd",unit_amount:STARTER_PRICE_CENTS,product_data:{name:"SocialBoost AI — Starter Package",description:"12 social post concepts and graphics, 12 captions, a 30-day content calendar, and 5 campaign ideas."}}}],
       customer_email:typeof customerPackage.email==="string"?customerPackage.email:undefined,
       success_url:`${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url:`${origin}/#start`,
-      metadata:{package_id:packageId,package:"starter",price_usd:"250"}
+      metadata:{package_id:packageId,package:"starter",price_usd:String(STARTER_PRICE_USD)}
     });
 
     const updateUrl = new URL("/rest/v1/customer_packages",supabaseUrl);
