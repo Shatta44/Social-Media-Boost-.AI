@@ -5,8 +5,9 @@ import {encryptMetaToken, metaRedirectUri, requiredEnv, verifyMetaState} from "@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function finishUrl(status: "connected" | "error", message: string) {
+function finishUrl(status: "connected" | "error", message: string, sessionId?: string) {
   const url = new URL("/checkout/success", process.env.NEXT_PUBLIC_APP_URL || "https://social-media-boost-ai.vercel.app");
+  if (sessionId) url.searchParams.set("session_id", sessionId);
   url.searchParams.set("social", status);
   url.searchParams.set("social_message", message);
   return url;
@@ -76,7 +77,7 @@ export async function GET(request: Request) {
       return NextResponse.redirect(finishUrl("error", "Authorization succeeded, but secure storage is not ready."));
     }
 
-    return NextResponse.redirect(finishUrl("connected", "Facebook authorization completed. Account discovery is the next step."));
+    return NextResponse.redirect(finishUrl("connected", "Facebook authorization completed. Account discovery is the next step.", sessionId));
   } catch (error) {
     console.error("Meta OAuth callback failed", error);
     return NextResponse.redirect(finishUrl("error", "The Facebook connection could not be completed."));
