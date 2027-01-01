@@ -13,7 +13,7 @@ async function loadPaidPackage(sessionId:string) {
   const session=await stripe.checkout.sessions.retrieve(sessionId);
   const packageId=session.metadata?.package_id;
   if(session.payment_status!=="paid" || !packageId || session.currency!=="usd" || session.amount_total!==STARTER_PRICE_CENTS) {
-    return {error:"A confirmed ${STARTER_PRICE_USD} package payment is required.",status:403 as const};
+    return {error:`A confirmed ${STARTER_PRICE_USD} package payment is required.`,status:403 as const};
   }
 
   // Stripe's verified paid session is authoritative. This also recovers from a delayed webhook.
