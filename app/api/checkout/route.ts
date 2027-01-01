@@ -10,6 +10,10 @@ export async function POST(request: Request) {
     return NextResponse.json({error:"Checkout is not configured yet."},{status:503});
   }
 
+  if (process.env.VERCEL_ENV === "production" && !secretKey.startsWith("sk_live_")) {
+    return NextResponse.json({error:"Live payments are not enabled yet. Configure the live Stripe secret key in Vercel."},{status:503});
+  }
+
   try {
     const body = await request.json() as {package_id?:unknown};
     const packageId = typeof body.package_id === "string" ? body.package_id.trim() : "";
