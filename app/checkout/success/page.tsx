@@ -1,7 +1,7 @@
 "use client";
 
 import {useEffect,useMemo,useState} from "react";
-import {Activity,ArrowDownToLine,ArrowUpRight,BarChart3,Bell,CalendarDays,CheckCircle2,ChevronDown,ChevronRight,CircleHelp,Clock3,FileText,FolderOpen,Image as ImageIcon,LayoutDashboard,LogOut,Megaphone,MessageCircle,PenLine,Rocket,Sparkles,Target,TrendingUp,Users,WandSparkles} from "lucide-react";
+import {Activity,ArrowDownToLine,ArrowUpRight,BarChart3,Bell,CalendarDays,CheckCircle2,ChevronDown,ChevronRight,CircleHelp,Clock3,FileText,FolderOpen,Image as ImageIcon,LayoutDashboard,LogOut,Megaphone,MessageCircle,PenLine,Link2,Rocket,Sparkles,Target,TrendingUp,Users,WandSparkles} from "lucide-react";
 
 type Post={title?:string;platform?:string;hook?:string;visual_direction?:string};
 type CalendarItem={day?:number;post_type?:string;topic?:string;caption_number?:number};
@@ -9,7 +9,7 @@ type Campaign={name?:string;objective?:string;execution?:string};
 type PackageData={business_name?:string;business_description?:string;industry?:string;email?:string;website?:string;services?:string|string[];special_offer?:string;target_audience?:string;brand_voice?:string;content_goals?:string;generated_content?:{post_concepts?:Post[];captions?:string[];calendar?:CalendarItem[];campaign_ideas?:Campaign[]}};
 type Message={role:"assistant"|"user";text:string};
 
-const nav=[{id:"overview",label:"Overview",icon:LayoutDashboard},{id:"content",label:"Content library",icon:FolderOpen},{id:"calendar",label:"Content calendar",icon:CalendarDays},{id:"campaigns",label:"Campaigns",icon:Target},{id:"assistant",label:"AI assistant",icon:Sparkles}];
+const nav=[{id:"overview",label:"Overview",icon:LayoutDashboard},{id:"social",label:"Social Accounts",icon:Link2},{id:"content",label:"Content library",icon:FolderOpen},{id:"calendar",label:"Content calendar",icon:CalendarDays},{id:"campaigns",label:"Campaigns",icon:Target},{id:"assistant",label:"AI assistant",icon:Sparkles}];
 
 export default function CheckoutSuccess(){
  const [sessionId,setSessionId]=useState("");
@@ -26,8 +26,16 @@ export default function CheckoutSuccess(){
  const [profileOpen,setProfileOpen]=useState(false);
  const [dashboardOpen,setDashboardOpen]=useState(false);
  const [completedDays,setCompletedDays]=useState<number[]>([]);
+ const [socialStatus,setSocialStatus]=useState<"loading"|"connected"|"not_connected"|"error">("loading");
+ const [socialMessage,setSocialMessage]=useState("");
 
- useEffect(()=>{setSessionId(new URLSearchParams(window.location.search).get("session_id")||"");},[]);
+ useEffect(()=>{const params=new URLSearchParams(window.location.search);setSessionId(params.get("session_id")||"");setSocialMessage(params.get("social_message")||"");},[]);
+ useEffect(()=>{
+  if(!sessionId)return;
+  let cancelled=false;
+  (async()=>{try{const response=await fetch("/api/social/meta/status?session_id="+encodeURIComponent(sessionId),{cache:"no-store"});const data=await response.json() as {connected?:boolean;error?:string};if(!response.ok)throw new Error(data.error||"Unable to check connection.");if(!cancelled)setSocialStatus(data.connected?"connected":"not_connected");}catch{if(!cancelled)setSocialStatus("error");}})();
+  return ()=>{cancelled=true;};
+ },[sessionId]);
  useEffect(()=>{
   if(!sessionId)return;
   try{const saved=JSON.parse(localStorage.getItem("socialboost-progress-"+sessionId)||"[]");if(Array.isArray(saved))setCompletedDays(saved.filter((n):n is number=>Number.isInteger(n)&&n>0&&n<=30));}catch{setCompletedDays([]);}
@@ -193,6 +201,7 @@ export default function CheckoutSuccess(){
   </div></header>
   <div className="sb-content"><div className="sb-welcome-row"><div><div className="sb-eyebrow">SOCIALBOOST AI · CUSTOMER STUDIO</div><h1>Welcome back, {title}! <span>👋</span></h1><p>Your AI-generated social media package is ready and unlocked.</p></div><div className="sb-paid"><CheckCircle2 size={19}/> Package Paid – Unlocked</div></div>
    <div className="sb-stats"><Stat icon={ImageIcon} value={String(posts.length)} label="Post Concepts" sub="Unlocked"/><Stat icon={MessageCircle} value={String(captions.length)} label="Captions" sub="Unlocked"/><Stat icon={CalendarDays} value={String(calendar.length)} label="Day Calendar" sub="Unlocked"/><Stat icon={Megaphone} value={String(campaigns.length)} label="Campaign Ideas" sub="Unlocked"/></div>
+   {active==="social"&&<section className="sb-inner-panel" style={panel}><div className="sb-inner-heading"><div><h2>Social Accounts</h2><p>Connect the Facebook and Instagram accounts you use for your business.</p></div><span className="sb-online"><i/> Secure connection</span></div><div style={{border:"1px solid #e9e5f1",borderRadius:15,padding:22,background:"#fbfaff",maxWidth:760}}><div style={{display:"flex",alignItems:"center",gap:13,marginBottom:14}}><div style={{width:48,height:48,borderRadius:14,display:"grid",placeItems:"center",background:"#e9eaff",color:"#3158bd"}}><Link2 size={24}/></div><div><b style={{display:"block",fontSize:16,color:"#211b38"}}>Meta · Facebook & Instagram</b><small style={{color:"#777186"}}>Authorize business accounts through Meta</small></div></div><div style={{display:"flex",alignItems:"center",gap:9,margin:"16px 0",color:socialStatus==="connected"?"#16834d":"#665d78",fontSize:13,fontWeight:800}}><span style={{width:9,height:9,borderRadius:20,background:socialStatus==="connected"?"#22b56d":socialStatus==="error"?"#d97706":"#999"}}/>{socialStatus==="loading"?"Checking connection…":socialStatus==="connected"?"Meta authorization saved":socialStatus==="error"?"Connection status unavailable":"Not connected yet"}</div>{socialMessage&&<p role="status" style={{fontSize:12,color:"#5f5870",lineHeight:1.6}}>{socialMessage}</p>}<p style={{fontSize:12,lineHeight:1.7,color:"#615b70"}}>You’ll be redirected to Meta to review and approve the permissions. SocialBoost AI will only be able to use the assets and actions you authorize. Account discovery and publishing are separate steps; connecting here does not publish anything.</p><a href={"/api/social/meta/connect?session_id="+encodeURIComponent(sessionId)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:8,marginTop:8,padding:"12px 17px",borderRadius:10,background:"#6528c8",color:"#fff",fontSize:13,fontWeight:800}}>{socialStatus==="connected"?"Reconnect Meta account":"Connect Facebook & Instagram"} <Link2 size={16}/></a></div></section>}
    {active==="overview"&&<>
     <div className="sb-overview-grid"><section className="sb-package-panel" style={panel}><div className="sb-section-title"><span className="sb-title-icon"><FolderOpen size={22}/></span><div><h2>Your Content Package</h2><p>Access, review, and download your complete content.</p></div></div>
      <div className="sb-package-links"><button onClick={()=>setActive("content")}><ImageIcon size={20}/><b>Social Post Concepts ({posts.length})</b><span>View & Download</span><ChevronRight size={18}/></button><button onClick={()=>setActive("content")}><MessageCircle size={20}/><b>Captions ({captions.length})</b><span>Copy & Use</span><ChevronRight size={18}/></button><button onClick={()=>setActive("calendar")}><CalendarDays size={20}/><b>30-Day Content Calendar</b><span>View Calendar</span><ChevronRight size={18}/></button><button onClick={()=>setActive("campaigns")}><Megaphone size={20}/><b>Campaign Ideas ({campaigns.length})</b><span>View Campaigns</span><ChevronRight size={18}/></button></div>
