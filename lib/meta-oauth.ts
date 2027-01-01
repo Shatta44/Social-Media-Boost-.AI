@@ -1,4 +1,4 @@
-import {createCipheriv, createHmac, randomBytes, timingSafeEqual} from "node:crypto";
+import {createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual} from "node:crypto";
 
 export const META_CALLBACK_PATH = "/api/social/meta/callback";
 
@@ -49,7 +49,6 @@ export function decryptMetaToken(value: string) {
   const authTag = Buffer.from(parts[1], "base64");
   const ciphertext = Buffer.from(parts[2], "base64");
   if (iv.length !== 12 || authTag.length !== 16 || ciphertext.length === 0) throw new Error("Stored Meta token is incomplete.");
-  const {createDecipheriv} = require("node:crypto") as typeof import("node:crypto");
   const decipher = createDecipheriv("aes-256-gcm", key, iv);
   decipher.setAuthTag(authTag);
   return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString("utf8");
