@@ -39,6 +39,22 @@ export function encryptMetaToken(token: string) {
   return [iv.toString("base64"), cipher.getAuthTag().toString("base64"), ciphertext.toString("base64")].join(".");
 }
 
+
+export function decryptMetaToken(value: string) {
+  const parts = value.split(".");
+  if (parts.length !== 3) throw new Error("Stored Meta token has an invalid format.");
+  const key = Buffer.from(requiredEnv("META_TOKEN_ENCRYPTION_KEY"), "base64");
+  if (key.length !== 32) throw new Error("META_TOKEN_ENCRYPTION_KEY must be a base64-encoded 32-byte key.");
+  const iv = Buffer.from(parts[0], "base64");
+  const authTag = Buffer.from(parts[1], "base64");
+  const ciphertext = Buffer.from(parts[2], "base64");
+  if (iv.length !== 12 || authTag.length !== 16 || ciphertext.length === 0) throw new Error("Stored Meta token is incomplete.");
+  const {createDecipheriv} = require("node:crypto") as typeof import("node:crypto");
+  const decipher = createDecipheriv("aes-256-gcm", key, iv);
+  decipher.setAuthTag(authTag);
+  return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString("utf8");
+}
+
 export function requiredEnv(name: string) {
   const value = process.env[name];
   if (!value) throw new Error(`Missing required environment variable: ${name}`);
