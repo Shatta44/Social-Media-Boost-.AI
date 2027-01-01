@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import Stripe from "stripe";
+import {STARTER_PRICE_CENTS,STARTER_PRICE_USD} from "@/lib/pricing";
 
 export const maxDuration = 60;
 
@@ -11,8 +12,8 @@ async function loadPaidPackage(sessionId:string) {
   const stripe=new Stripe(stripeKey);
   const session=await stripe.checkout.sessions.retrieve(sessionId);
   const packageId=session.metadata?.package_id;
-  if(session.payment_status!=="paid" || !packageId || session.currency!=="usd" || session.amount_total!==25000) {
-    return {error:"A confirmed $250 package payment is required.",status:403 as const};
+  if(session.payment_status!=="paid" || !packageId || session.currency!=="usd" || session.amount_total!==STARTER_PRICE_CENTS) {
+    return {error:"A confirmed ${STARTER_PRICE_USD} package payment is required.",status:403 as const};
   }
 
   // Stripe's verified paid session is authoritative. This also recovers from a delayed webhook.
