@@ -85,7 +85,7 @@ export default function IntakeForm(){
           <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8}}>
             {["12 post concepts","12 captions","30-day calendar","5 campaign ideas"].map((label,index)=><div key={label} style={{padding:"10px 11px",borderRadius:10,background:"rgba(255,255,255,.08)",border:"1px solid rgba(130,111,255,.28)",color:"#fff",fontSize:11,fontWeight:700}}>🔒 {label}</div>)}
           </div>
-          <div style={{marginTop:13,padding:"10px 12px",borderRadius:10,background:"rgba(241,190,69,.12)",border:"1px solid rgba(241,190,69,.42)",color:"#ffe39b",fontSize:11,lineHeight:1.5}}>Full captions, post instructions, calendar entries, campaign details and downloads remain locked until Stripe confirms your $250 payment.</div>
+          <div style={{marginTop:13,padding:"10px 12px",borderRadius:10,background:"rgba(241,190,69,.12)",border:"1px solid rgba(241,190,69,.42)",color:"#ffe39b",fontSize:11,lineHeight:1.5}}>Full captions, post instructions, calendar entries, campaign details and downloads remain locked until Stripe confirms your $25 payment.</div>
         </div>
         <button type="button" className="button light intake-submit" disabled={!packageId||checkoutLoading} onClick={async()=>{
           if(!packageId)return;
@@ -97,7 +97,7 @@ export default function IntakeForm(){
             window.location.assign(data.url);
           }catch(error){setCheckoutError(error instanceof Error?error.message:"Unable to open checkout.");setCheckoutLoading(false);}
         }}>
-          {checkoutLoading?"Opening secure checkout…":"Unlock my folder · Pay $250"}
+          {checkoutLoading?"Opening secure checkout…":"Unlock my folder · Pay $25"}
         </button>
         {checkoutError&&<p className="intake-error" role="alert">{checkoutError}</p>}
         <button type="button" className="intake-secondary" onClick={()=>{setStatus("idle");setMessage("");setPreviewReady(false);setPackageId(null);setCheckoutError("");}}>
