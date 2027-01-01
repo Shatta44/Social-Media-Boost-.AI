@@ -16,19 +16,28 @@ function finishUrl(status: "connected" | "error", message: string, sessionId?: s
 export async function GET(request: Request) {
   const incoming = new URL(request.url);
   const providerError = incoming.searchParams.get("error");
-  if (providerError) return NextResponse.redirect(finishUrl("error", "Facebook authorization was cancelled or denied."));
+  if (providerError) {
+    try {
+      const {sessionId} = verifyMetaState(incoming.searchParams.get("state") || "");
+      return NextResponse.redirect(finishUrl("error", "Facebook authorization was cancelled or denied.", sessionId));
+    } catch {
+      return NextResponse.redirect(finishUrl("error", "Facebook authorization was cancelled or denied."));
+    }
+  }
 
+  let customerSessionId = "";
   try {
     const code = incoming.searchParams.get("code") || "";
     const state = incoming.searchParams.get("state") || "";
-    if (!code || !state) return NextResponse.redirect(finishUrl("error", "Facebook did not return an authorization code."));
+    if (!code || !state) return NextResponse.redirect(finishUrl("error", "Facebook did not return an authorization code.", customerSessionId));
 
     const {packageId, sessionId} = verifyMetaState(state);
+    customerSessionId = sessionId;
     const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
     const session = await stripe.checkout.sessions.retrieve(sessionId);
     if (session.payment_status !== "paid" || session.metadata?.package_id !== packageId ||
         session.currency !== "usd" || session.amount_total !== 25000) {
-      return NextResponse.redirect(finishUrl("error", "The customer package could not be verified."));
+      return NextResponse.redirect(finishUrl("error", "The customer package could not be verified.", customerSessionId));
     }
 
     const appId = requiredEnv("META_APP_ID");
@@ -44,7 +53,7 @@ export async function GET(request: Request) {
     const tokenData = await tokenResponse.json();
     if (!tokenResponse.ok || typeof tokenData.access_token !== "string") {
       console.error("Meta token exchange failed", tokenResponse.status, tokenData.error?.type || "unknown");
-      return NextResponse.redirect(finishUrl("error", "Facebook authorization could not be completed."));
+      return NextResponse.redirect(finishUrl("error", "Facebook authorization could not be completed.", customerSessionId));
     }
 
     const supabaseUrl = requiredEnv("NEXT_PUBLIC_SUPABASE_URL");
@@ -74,12 +83,12 @@ export async function GET(request: Request) {
     });
     if (!save.ok) {
       console.error("Meta connection save failed", save.status, (await save.text()).slice(0, 1000));
-      return NextResponse.redirect(finishUrl("error", "Authorization succeeded, but secure storage is not ready."));
+      return NextResponse.redirect(finishUrl("error", "Authorization succeeded, but secure storage is not ready.", customerSessionId));
     }
 
     return NextResponse.redirect(finishUrl("connected", "Facebook authorization completed. Account discovery is the next step.", sessionId));
   } catch (error) {
     console.error("Meta OAuth callback failed", error);
-    return NextResponse.redirect(finishUrl("error", "The Facebook connection could not be completed."));
+    return NextResponse.redirect(finishUrl("error", "The Facebook connection could not be completed.", customerSessionId));
   }
 }
