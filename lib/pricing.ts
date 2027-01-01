@@ -1,0 +1,2 @@
+export const STARTER_PRICE_USD = 25;
+export const STARTER_PRICE_CENTS = STARTER_PRICE_USD * 100;
