@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import Stripe from "stripe";
+import {STARTER_PRICE_CENTS} from "@/lib/pricing";
 
 export async function POST(request: Request) {
   const secretKey = process.env.STRIPE_SECRET_KEY;
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
     const session = event.data.object as Stripe.Checkout.Session;
     const packageId = session.metadata?.package_id;
     const isPaid = session.payment_status === "paid";
-    if (!packageId || !isPaid || session.currency !== "usd" || session.amount_total !== 25000) {
+    if (!packageId || !isPaid || session.currency !== "usd" || session.amount_total !== STARTER_PRICE_CENTS) {
       console.error("Stripe session did not meet package payment requirements",{
         packageId,paymentStatus:session.payment_status,currency:session.currency,amountTotal:session.amount_total
       });
